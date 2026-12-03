@@ -136,7 +136,7 @@ void tele_init(void)
 
 void tele_printf(const char *fmt, ...)
 {
-    char tmp[160];
+    char tmp[400];   /* cabe o maior bloco da ajuda (print_help) */
     va_list ap;
 
     va_start(ap, fmt);
@@ -155,8 +155,10 @@ void tele_printf(const char *fmt, ...)
             tx_buf[(tx_head + (uint32_t)k) & TX_MASK] = (uint8_t)tmp[k];
         }
         tx_head += (uint32_t)n;
-        tx_kick();
     }
+    /* Dispara o envio mesmo quando a mensagem não coube: antes de o PC
+       configurar o USB a fila enche e, sem este chute, nunca mais esvazia. */
+    tx_kick();
     __enable_irq();
 }
 
