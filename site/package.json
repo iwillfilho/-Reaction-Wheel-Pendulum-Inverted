@@ -1,0 +1,23 @@
+{
+  "name": "rwip-180-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Site do pêndulo invertido por roda de reação (RWIP-180) · Sistemas de Controle 2026",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "rede": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "dados": "bash cad-build/exportar.sh"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/saira-semi-condensed": "^5.3.0",
+    "three": "^0.147.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

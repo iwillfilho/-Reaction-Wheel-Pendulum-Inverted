@@ -15,6 +15,7 @@ cad/        peças em OpenSCAD paramétrico + verificador de folgas
 tools/      gravação de telemetria, gráficos e identificação de parâmetros
 docs/       compras, ligações, montagem e roteiro de testes de bancada
 relatorio/  relatório técnico em LaTeX (Euler-Lagrange, LQR em variáveis de erro, mecânica, hardware)
+site/       site do projeto (Vite): simulação, CAD 3D, bancada ao vivo e ensaios pela Web Serial
 ```
 
 Tudo sai de **[sim/params.py](sim/params.py)**: `python -m sim.export_gains` gera os
@@ -87,6 +88,8 @@ informa "3000–5000 rpm"); os ganhos finais saem depois da identificação na b
   estimador de velocidade da roda que funciona de ~10 a 2000 rpm, recuperação automática
   do barramento I2C.
 - Telemetria a 200 Hz e comandos pela serial (ganhos, sinais, ensaio em malha aberta).
+- `i2c` pela serial, com o motor parado: diz se o MPU6050 puxa SCL e SDA para 3,3 V
+  (módulo alimentado) e procura quem responde no barramento, com SCL/SDA na ordem normal e trocados.
 
 ## Documentação
 
@@ -94,6 +97,9 @@ informa "3000–5000 rpm"); os ganhos finais saem depois da identificação na b
 - [docs/ligacoes.md](docs/ligacoes.md): esquema de alimentação e pinagem.
 - [docs/montagem.md](docs/montagem.md): medidas a conferir, impressão e montagem.
 - [docs/testes_bancada.md](docs/testes_bancada.md): 8 etapas do primeiro LED ao relatório.
+- [docs/bancada/](docs/bancada/): logs dos ensaios de bancada, com a telemetria em CSV.
+- [site/](site/README.md): o site do projeto. `cd site && npm install && npm run dev`; as páginas
+  Bancada e Ensaios conectam a Black Pill pelo USB-C no Chrome, Edge ou Chromium.
 - [plano/montagem_fisica.pdf](plano/montagem_fisica.pdf): guia passo a passo da montagem física,
   das peças em mãos ao pêndulo ligado e conferido (figuras: `./cad/etapas_montagem.sh`).
 - [plano/visualizacao_projeto.html](plano/visualizacao_projeto.html): o projeto inteiro numa página

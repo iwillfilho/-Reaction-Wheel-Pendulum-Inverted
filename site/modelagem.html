@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modelagem · Pêndulo de roda de reação</title>
+<meta name="description" content="Modelo do pêndulo de roda de reação: Euler-Lagrange, parâmetros medidos, linearização, motor, LQR, LQI e PID.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Modelagem · das medidas às leis de controle</div>
+    <h1>O modelo do pêndulo, <em>passo a passo</em></h1>
+    <p class="lede">Euler-Lagrange, parâmetros das peças, linearização, o motor como atuador e as três leis do equilíbrio. As contas são as de <span class="mono">sim/</span> no repositório, refeitas aqui a partir das medidas da seção 03.</p>
+    <nav class="toc" aria-label="Nesta página">
+      <a href="#sistema">01 Sistema</a><a href="#derivacao">02 Lagrange</a><a href="#parametros">03 Parâmetros</a><a href="#linear">04 Linearização</a><a href="#motor">05 Motor</a><a href="#lqr">06 LQR</a><a href="#leis">07 LQI e PID</a><a href="#comparacao">08 Comparação</a><a href="#bancada">09 Bancada</a>
+    </nav>
+  </header>
+
+  <!-- 01 -->
+  <section class="block" id="sistema" aria-labelledby="t-sis">
+    <div class="sec-head">
+      <div><div class="eyebrow">01 · Sistema físico</div><h2 id="t-sis">Um braço, uma roda e um motor entre eles</h2></div>
+      <p class="prose muted">O braço gira livre no pivô sobre dois 608-ZZ. No topo, a 96 mm do pivô, o motor 775 acelera a roda com 12 parafusos M8 na borda. O motor aplica τ na roda e, pela reação, −τ no braço: é assim que o braço é empurrado de volta à vertical. Batentes a ±25° seguram o braço quando o controle está desligado.</p>
+    </div>
+    <div class="grid2">
+      <a class="hero-img" href="cad.html"><img src="/cad/vistas/montagem_25graus_frente.png" alt="Montagem encostada no batente, vista de frente"></a>
+      <div class="card">
+        <h3>Hipóteses do modelo</h3>
+        <ul class="steps" style="padding:0;margin:0">
+          <li><b>Movimento plano.</b> Braço e roda giram em torno de eixos paralelos; os colares SCC8 travam o pivô na axial.</li>
+          <li><b>Coordenadas.</b> θ é a inclinação do braço medida da vertical; ω é a velocidade da roda <i>em relação ao braço</i>, que é o que o encoder mede.</li>
+          <li><b>Corpos rígidos.</b> Massa da roda concentrada no eixo do motor para a inércia do braço; a inércia própria de giro da roda entra separada como I<sub>w</sub>.</li>
+          <li><b>Atritos.</b> Viscoso b<sub>p</sub> no pivô; seco mais viscoso no motor, tirados da corrente em vazio.</li>
+          <li><b>Motor com indutância.</b> L/R ≈ 0,6 ms; o projeto do controle usa a corrente em regime e a simulação mantém a indutância.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="block" id="derivacao" aria-labelledby="t-der">
+    <div class="sec-head">
+      <div><div class="eyebrow">02 · Derivação</div><h2 id="t-der">Equações de movimento por Euler-Lagrange</h2></div>
+      <p class="prose muted">J é a inércia do conjunto no pivô sem o giro da roda; I<sub>w</sub> é a inércia de giro da roda mais o rotor. O torque do motor é interno: só aparece na coordenada da roda, e o braço o sente como reação.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Mecânica</h3>
+        <ol class="steps" style="padding:0;margin:0">
+          <li><p>Energia cinética e potencial (a roda gira com a velocidade absoluta θ̇ + ω):</p>
+            <math display="block"><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>J</mi><msup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>I</mi><mi>w</mi></msub><msup><mrow><mo>(</mo><mover><mi>θ</mi><mo>˙</mo></mover><mo>+</mo><mi>ω</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1em"/><mi>V</mi><mo>=</mo><mi>M</mi><mi>g</mi><mi>l</mi><mspace width="0.15em"/><mi>cos</mi><mi>θ</mi></math></li>
+          <li><p>Coordenada da roda, onde o motor aplica τ:</p>
+            <math display="block"><msub><mi>I</mi><mi>w</mi></msub><mo>(</mo><mover><mi>θ</mi><mo>¨</mo></mover><mo>+</mo><mover><mi>ω</mi><mo>˙</mo></mover><mo>)</mo><mo>=</mo><mi>τ</mi></math></li>
+          <li><p>Coordenada do braço:</p>
+            <math display="block"><mi>J</mi><mover><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mi>M</mi><mi>g</mi><mi>l</mi><mspace width="0.15em"/><mi>sin</mi><mi>θ</mi><mo>−</mo><msub><mi>b</mi><mi>p</mi></msub><mover><mi>θ</mi><mo>˙</mo></mover><mo>−</mo><mi>τ</mi></math></li>
+          <li><p>Somando as duas: o motor não muda o momento angular total; só a gravidade muda. Para frear a roda, o controle precisa inclinar o braço.</p>
+            <math display="block"><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mrow><mo>[</mo><mi>J</mi><mover><mi>θ</mi><mo>˙</mo></mover><mo>+</mo><msub><mi>I</mi><mi>w</mi></msub><mo>(</mo><mover><mi>θ</mi><mo>˙</mo></mover><mo>+</mo><mi>ω</mi><mo>)</mo><mo>]</mo></mrow><mo>=</mo><mi>M</mi><mi>g</mi><mi>l</mi><mspace width="0.15em"/><mi>sin</mi><mi>θ</mi><mo>−</mo><msub><mi>b</mi><mi>p</mi></msub><mover><mi>θ</mi><mo>˙</mo></mover></math></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Motor e forma de estado</h3>
+        <ol class="steps" style="padding:0;margin:0" start="5">
+          <li><p>Motor DC alimentado pela ponte H com a tensão média u:</p>
+            <math display="block"><mi>L</mi><mfrac><mrow><mi>d</mi><mi>i</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>u</mi><mo>−</mo><mi>R</mi><mi>i</mi><mo>−</mo><msub><mi>k</mi><mi>e</mi></msub><mi>ω</mi><mo>,</mo><mspace width="1em"/><mi>τ</mi><mo>=</mo><msub><mi>k</mi><mi>t</mi></msub><mi>i</mi><mo>−</mo><msub><mi>τ</mi><mi>c</mi></msub><mi>tanh</mi><mi>ω</mi><mo>−</mo><mi>b</mi><mi>ω</mi></math></li>
+          <li><p>Com a corrente em regime (L = 0), a entrada passa a ser a tensão u, e o estado é x = [θ, θ̇, ω]<sup>T</sup>.</p>
+            <math display="block"><mi>τ</mi><mo>=</mo><mfrac><msub><mi>k</mi><mi>t</mi></msub><mi>R</mi></mfrac><mi>u</mi><mo>−</mo><mi>c</mi><mspace width="0.1em"/><mi>ω</mi><mo>,</mo><mspace width="1em"/><mi>c</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mi>t</mi></msub><msub><mi>k</mi><mi>e</mi></msub></mrow><mi>R</mi></mfrac><mo>+</mo><msub><mi>b</mi><mtext>lin</mtext></msub></math></li>
+          <li><p>Linearizado em torno de θ = 0 (sin θ ≈ θ):</p>
+            <math display="block"><mover><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mi>x</mi><mo>+</mo><mi>B</mi><mi>u</mi><mo>,</mo><mspace width="0.6em"/><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mfrac><mrow><mi>M</mi><mi>g</mi><mi>l</mi></mrow><mi>J</mi></mfrac></mtd><mtd><mo>−</mo><mfrac><msub><mi>b</mi><mi>p</mi></msub><mi>J</mi></mfrac></mtd><mtd><mfrac><mi>c</mi><mi>J</mi></mfrac></mtd></mtr><mtr><mtd><mo>−</mo><mfrac><mrow><mi>M</mi><mi>g</mi><mi>l</mi></mrow><mi>J</mi></mfrac></mtd><mtd><mfrac><msub><mi>b</mi><mi>p</mi></msub><mi>J</mi></mfrac></mtd><mtd><mo>−</mo><mi>c</mi><mo>(</mo><mfrac><mn>1</mn><msub><mi>I</mi><mi>w</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>J</mi></mfrac><mo>)</mo></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="0.4em"/><mi>B</mi><mo>=</mo><mfrac><msub><mi>k</mi><mi>t</mi></msub><mi>R</mi></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mfrac><mn>1</mn><mi>J</mi></mfrac></mtd></mtr><mtr><mtd><mfrac><mn>1</mn><msub><mi>I</mi><mi>w</mi></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>J</mi></mfrac></mtd></mtr></mtable><mo>]</mo></mrow></math></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="block" id="parametros" aria-labelledby="t-par">
+    <div class="sec-head">
+      <div><div class="eyebrow">03 · Parâmetros</div><h2 id="t-par">Das medidas da montagem ao modelo</h2></div>
+      <p class="prose muted">As grandezas do modelo saem das massas e medidas das peças, como em <span class="mono">sim/params.py</span>. Os controles começam nos valores do repositório; com as medidas da folha do guia de montagem (tabela 3), o resto da página recalcula J, Mgl, I<sub>w</sub> e os ganhos.</p>
+    </div>
+    <div class="two">
+      <div class="card ctrl">
+        <h3>Medidas</h3>
+        <div class="field"><label for="p-R">Resistência do motor R</label><output id="po-R"></output><input type="range" id="p-R" min="0.3" max="1.5" step="0.01"></div>
+        <div class="field"><label for="p-n0">Rotação em vazio a 12 V</label><output id="po-n0"></output><input type="range" id="p-n0" min="2500" max="6000" step="50"></div>
+        <div class="field"><label for="p-i0">Corrente em vazio</label><output id="po-i0"></output><input type="range" id="p-i0" min="0.2" max="1.5" step="0.01"></div>
+        <div class="field"><label for="p-mm">Massa do motor</label><output id="po-mm"></output><input type="range" id="p-mm" min="250" max="450" step="1"></div>
+        <div class="field"><label for="p-mr">Roda impressa, sem insertos</label><output id="po-mr"></output><input type="range" id="p-mr" min="50" max="100" step="0.5"></div>
+        <div class="field"><label for="p-m8">Conjunto M8 (média dos 12)</label><output id="po-m8"></output><input type="range" id="p-m8" min="18" max="30" step="0.1"></div>
+        <div class="field"><label for="p-mf">Flange com parafusos</label><output id="po-mf"></output><input type="range" id="p-mf" min="8" max="25" step="0.5"></div>
+        <div class="field"><label for="p-mb">Braço com rolamentos e insertos</label><output id="po-mb"></output><input type="range" id="p-mb" min="60" max="130" step="1"></div>
+        <div class="field"><label for="p-me">Extras: suporte, sensores, MPU6050</label><output id="po-me"></output><input type="range" id="p-me" min="10" max="60" step="1"></div>
+        <button class="btn" id="p-reset" type="button">Valores do repositório</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="kv" id="par-kv"></div>
+        <div class="grid2">
+          <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table class="ptable" id="tbl-par"><tbody></tbody></table></div></div>
+          <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-roda"><thead><tr><th>Parte da roda</th><th class="num">Massa</th><th class="num">Inércia</th><th class="num">%</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="block" id="linear" aria-labelledby="t-lin">
+    <div class="sec-head">
+      <div><div class="eyebrow">04 · Linearização</div><h2 id="t-lin">Instável, mas controlável</h2></div>
+      <p class="prose muted">Em malha aberta há um polo real positivo: o braço cai com a constante de tempo do polo instável. A matriz de controlabilidade [B AB A²B] tem posto 3: a tensão no motor alcança os três estados. O laço roda a 1 kHz, com a planta discretizada por segurador de ordem zero.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Matrizes com os parâmetros atuais</h3><div class="kline" id="mat-AB" style="font-size:.86rem"></div></div>
+      <div class="kv" id="lin-kv"></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="block" id="motor" aria-labelledby="t-mot">
+    <div class="sec-head">
+      <div><div class="eyebrow">05 · Atuador</div><h2 id="t-mot">O que o motor 775 consegue entregar</h2></div>
+      <p class="prose muted">O firmware limita a corrente pelo próprio modelo do motor, i = (u − k<sub>e</sub>ω)/R, e a tensão a 95 % do barramento. A região alcançável é o retângulo das correntes cortado pelas retas de tensão; quanto mais rápido a roda gira, menos torque sobra no mesmo sentido. O torque máximo define a maior inclinação que dá para segurar parado.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Torque × rotação da roda</h3><canvas class="plot" id="pl-motor"></canvas>
+        <div class="legend2"><span><i style="background:var(--accent)"></i>±95 % do barramento</span><span><i style="background:var(--crit)"></i>±i<sub>máx</sub></span><span><i style="background:var(--warn)"></i>limite de 2000 rpm</span><span><i style="background:var(--ok)"></i>torque para segurar 10°</span></div></div>
+      <div class="kv" id="mot-kv"></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="block" id="lqr" aria-labelledby="t-lqr">
+    <div class="sec-head">
+      <div><div class="eyebrow">06 · Equilíbrio</div><h2 id="t-lqr">LQR discreto a 1 kHz</h2></div>
+      <p class="prose muted">Os pesos seguem a regra de Bryson: cada estado e a entrada são divididos pelo desvio aceitável, Q = diag(1/Δθ², 1/Δθ̇², 1/Δω²) e R = 1/Δu². O ganho sai da equação de Riccati discreta e a lei é u = −Kx, com os limites de corrente e tensão. Um auto-ajuste lento desloca o ângulo de referência até a roda parar. A resposta abaixo é a da simulação completa (ruído, atrasos, indutância), solta a θ<sub>0</sub>.</p>
+    </div>
+    <div class="two">
+      <div class="card ctrl">
+        <h3>Desvios aceitáveis (Bryson)</h3>
+        <div class="field"><label for="q-th">Δθ</label><output id="qo-th"></output><input type="range" id="q-th" min="0.5" max="10" step="0.1"></div>
+        <div class="field"><label for="q-thd">Δθ̇</label><output id="qo-thd"></output><input type="range" id="q-thd" min="0.1" max="3" step="0.05"></div>
+        <div class="field"><label for="q-om">Δω</label><output id="qo-om"></output><input type="range" id="q-om" min="5" max="300" step="1"></div>
+        <div class="field"><label for="q-u">Δu</label><output id="qo-u"></output><input type="range" id="q-u" min="2" max="11.4" step="0.1"></div>
+        <div class="field"><label for="q-th0">Inclinação inicial θ<sub>0</sub></label><output id="qo-th0"></output><input type="range" id="q-th0" min="1" max="22" step="0.5" value="8"></div>
+        <button class="btn" id="q-reset" type="button">Pesos do repositório</button>
+        <div class="kline" id="lqr-k"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="grid2">
+          <div class="card"><h3>θ(t)</h3><canvas class="plot short" id="pl-lqr-th"></canvas><div class="legend2"><span><i style="background:var(--trace)"></i>real</span><span><i style="background:var(--trace2)"></i>referência do auto-ajuste</span></div></div>
+          <div class="card"><h3>Tensão e corrente</h3><canvas class="plot short" id="pl-lqr-u"></canvas><div class="legend2"><span><i style="background:var(--accent)"></i>u (V)</span><span><i style="background:var(--ok)"></i>i (A)</span></div></div>
+        </div>
+        <div class="kv" id="lqr-kv"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="block" id="leis" aria-labelledby="t-leis">
+    <div class="sec-head">
+      <div><div class="eyebrow">07 · Leis alternativas</div><h2 id="t-leis">LQI e PID</h2></div>
+      <p class="prose muted">As duas fazem dentro da lei a correção que o auto-ajuste faz devagar: com o MPU6050 levemente torto, o equilíbrio do LQR tem a roda girando. O firmware troca de lei pela serial (<span class="mono">lei lqr|lqi|pid</span>), fora do equilíbrio.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>LQI: o ângulo da roda como quarto estado</h3>
+        <ol class="steps" style="padding:0;margin:0">
+          <li><p>φ = ∫ω dt é o ângulo da roda desde a entrada em equilíbrio, lido direto do encoder:</p>
+            <math display="block"><msub><mover><mi>x</mi><mo>˙</mo></mover><mi>a</mi></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>A</mi></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mo>[</mo><mn>0</mn><mspace width="0.3em"/><mn>0</mn><mspace width="0.3em"/><mn>1</mn><mo>]</mo></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow><msub><mi>x</mi><mi>a</mi></msub><mo>+</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>B</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow><mi>u</mi><mo>,</mo><mspace width="0.6em"/><msub><mi>x</mi><mi>a</mi></msub><mo>=</mo><msup><mrow><mo>[</mo><mi>θ</mi><mo>,</mo><mover><mi>θ</mi><mo>˙</mo></mover><mo>,</mo><mi>ω</mi><mo>,</mo><mi>φ</mi><mo>]</mo></mrow><mi>T</mi></msup></math></li>
+          <li><p>Mesma equação de Riccati, com um peso a mais para φ; u = −K<sub>I</sub>x<sub>a</sub>. Em regime ω = 0: o integrador aprende o viés do sensor.</p></li>
+        </ol>
+        <div class="field" style="margin-top:8px"><label for="l-phi">Δφ aceitável</label><output id="lo-phi"></output><input type="range" id="l-phi" min="0.3" max="20" step="0.1"></div>
+        <div class="kline" id="lqi-k"></div>
+      </div>
+      <div class="card">
+        <h3>PID em θ com malha externa na roda</h3>
+        <ol class="steps" style="padding:0;margin:0">
+          <li><p>Perto da vertical, J θ̈ = Mgl θ − (k<sub>t</sub>/R) u. Com u = k<sub>p</sub>e + k<sub>i</sub>∫e + k<sub>d</sub>θ̇ e um polo triplo em s = −p:</p>
+            <math display="block"><msub><mi>k</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>M</mi><mi>g</mi><mi>l</mi><mo>+</mo><mn>3</mn><msup><mi>p</mi><mn>2</mn></msup><mi>J</mi></mrow><mi>g</mi></mfrac><mo>,</mo><mspace width="0.5em"/><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>p</mi><mn>3</mn></msup><mi>J</mi></mrow><mi>g</mi></mfrac><mo>,</mo><mspace width="0.5em"/><msub><mi>k</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mi>p</mi><mi>J</mi></mrow><mi>g</mi></mfrac><mo>,</mo><mspace width="0.5em"/><mi>g</mi><mo>=</mo><mfrac><msub><mi>k</mi><mi>t</mi></msub><mi>R</mi></mfrac></math></li>
+          <li><p>Só em θ, o PID não enxerga a roda. A malha externa gera a referência: θ<sub>ref</sub> = −(k<sub>w</sub>ω + k<sub>wi</sub>φ).</p></li>
+          <li><p>Anti-windup nas duas leis: os integradores congelam com a tensão saturada e o efeito do integrador da roda fica em ±4°.</p></li>
+        </ol>
+        <div class="field" style="margin-top:8px"><label for="l-pp">Polo triplo p</label><output id="lo-pp"></output><input type="range" id="l-pp" min="6" max="30" step="0.5"></div>
+        <div class="kline" id="pid-k"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Polos de malha fechada (plano s)</h3><canvas class="plot" id="pl-polos"></canvas>
+      <div class="legend2"><span><i style="background:var(--crit)"></i>× malha aberta</span><span><i style="background:var(--trace)"></i>● LQR</span><span><i style="background:var(--ok)"></i>● LQI</span><span><i style="background:var(--warn)"></i>● malha de θ do PID</span></div></div>
+  </section>
+
+  <!-- 08 -->
+  <section class="block" id="comparacao" aria-labelledby="t-cmp">
+    <div class="sec-head">
+      <div><div class="eyebrow">08 · Comparação</div><h2 id="t-cmp">PID × LQR × LQI nos mesmos ensaios</h2></div>
+      <p class="prose muted">Resultados de <span class="mono">sim/lqr_design.py</span> no repositório, com sensores realistas e os parâmetros nominais. Os mesmos ensaios estão na <a href="simulacao.html#ensaio=vies&amp;lei=lqi">simulação</a>, que roda o mesmo código do firmware.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>MPU6050 2° torto: rotação da roda</h3><canvas class="plot short" id="pl-cmp-w"></canvas></div>
+      <div class="card"><h3>Peteleco de 2 rad/s em t = 0,5 s: inclinação</h3><canvas class="plot short" id="pl-cmp-th"></canvas></div>
+    </div>
+    <div class="legend2" style="margin-top:8px"><span><i style="background:var(--trace)"></i>LQR + auto-ajuste</span><span><i style="background:var(--ok)"></i>LQI</span><span><i style="background:var(--warn)"></i>PID + malha da roda</span><span><i style="background:var(--crit)"></i>PID só em θ</span><span><i style="background:var(--muted)"></i>LQR sem auto-ajuste</span></div>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:14px">
+      <div class="scroll"><table id="tbl-cmp">
+        <thead><tr><th>Lei</th><th class="num">Roda em 10 s<br>(MPU 2° torto)</th><th class="num">Voltas de roda<br>até parar</th><th class="num">Pico da roda<br>(solto a 8°)</th><th class="num">Robustez<br>(10 casos)</th><th class="num">θ<sub>0</sub> máx.<br>recuperável</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div class="callout ok" id="cmp-callout" style="margin-top:14px"></div>
+  </section>
+
+  <!-- 09 -->
+  <section class="block" id="bancada" aria-labelledby="t-ban">
+    <div class="sec-head">
+      <div><div class="eyebrow">09 · Bancada</div><h2 id="t-ban">Identificação e ensaios</h2></div>
+      <p class="prose muted">O roteiro de <span class="mono">docs/testes_bancada.md</span> fecha o laço entre o modelo e o pêndulo real. Os logs da telemetria (200 Hz) passam por <span class="mono">tools/identify.py</span>, e os valores medidos voltam para <span class="mono">sim/params.py</span>, que gera os ganhos do firmware.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Etapas 1 a 4: sensores e motor</h3>
+        <ul class="steps" style="padding:0;margin:0">
+          <li><b>Placa e telemetria.</b> Gravação pelo ST-Link, telemetria pelo USB-C, LED de PARADO e cristal de 25 MHz no <span class="mono">diag</span>.</li>
+          <li><b>MPU6050.</b> +1 g no eixo y com o braço em pé, giroscópio concordando com o ângulo (<span class="mono">sinais</span>) e ±22–25° nos batentes.</li>
+          <li><b>Encoder.</b> Uma volta exata da roda muda 160 ± 2 contagens; sinais em quadratura no analisador lógico.</li>
+          <li><b>Motor sem roda.</b> <span class="mono">m 10</span> e <span class="mono">m −10</span> nos dois sentidos; com <span class="mono">m 30</span>, nenhum erro de I2C.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Etapas 5 a 8: identificação e equilíbrio</h3>
+        <ul class="steps" style="padding:0;margin:0;counter-reset:st 4">
+          <li><b>Motor.</b> R no multímetro e patamares de tensão (<span class="mono">m 10</span> a <span class="mono">m 40</span>) com o braço preso dão k<sub>e</sub>, o atrito e I<sub>w</sub>.</li>
+          <li><b>Pêndulo pendurado.</b> Base de cabeça para baixo; a oscilação livre dá Mgl/J pela frequência e b<sub>p</sub> pelo decaimento.</li>
+          <li><b>Primeiro equilíbrio.</b> Conferência do sentido do ângulo, corrente limitada (<span class="mono">imax 4</span>) e aumento gradual até 10 A.</li>
+          <li><b>Ensaios.</b> Equilíbrio parado, petelecos crescentes, soltar a 5°, 10° e 15°, peso extra e erro de montagem, comparados com a simulação.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/model-page.js"></script>
+</body>
+</html>

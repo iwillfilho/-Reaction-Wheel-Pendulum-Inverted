@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parte elétrica do pêndulo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: manual de bancada para um grupo de alunos, preciso e calmo
+   IDEA manual de montagem de kit: passos numerados com caixinha para riscar, cada um ao lado do seu desenho, fios nas cores reais
+   PICTURE o sistema elétrico inteiro desenhado com os módulos de verdade e o caminho da corrente animado (motor, lógica, sinais, terra)
+   COLOUR branco, tinta #15171c; laranja #e0570f da trilha elétrica do guia em faixas chapadas; azul de placa #1f3a8a de apoio; vermelho só para perigo
+   TYPE Barlow Semi Condensed 700 nos títulos + Barlow no texto; IBM Plex Mono em pinos e comandos
+   LAYOUT faixa laranja com título, números e índice; desenho geral em largura total; cada tarefa = texto à esquerda e desenho fixo à direita; empilha abaixo de 980px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#15171c,#e8eaef);--mut:light-dark(#596070,#a5abb9);--line:light-dark(#dde1e8,#2b303a);--panel:light-dark(#f4f5f8,#171a21);--panel2:light-dark(#eceef3,#1e222b);
+--band:light-dark(#e0570f,#5e2107);--bandink:#fff;--or:light-dark(#c4450a,#ff8a4c);--blue:light-dark(#1f3a8a,#93a9ff);--warn:light-dark(#b3121f,#ff7070);--warnbg:light-dark(#fdeced,#2c1416);--ok:light-dark(#237a36,#6fdc85);--okbg:light-dark(#e8f6eb,#14261a);
+--perf:#e6c58f;--perfh:#cfa35e;--cu:#b8732e;--pcb:#1f3fae;--ibt:#b3261e;--metal:light-dark(#c9ced6,#8d939d);--metal2:light-dark(#9aa1ab,#6b717b);
+--n3v3:#d6119a;--ngnd:light-dark(#1b1b1f,#cfd3da);--n5v:#e53935;--nbp:light-dark(#7f0000,#ff5c5c);--na4:#8d5524;--npa2:#f07800;--npa3:#14968a;--npb0:#1565c0;--npb1:#3fa2f0;--npb10:light-dark(#0d2b6b,#9ab8ff);--npa15:#7b1fa2;--npb3:#c06bd0;--npb6:#2e7d32;--npb7:#8bbf4a;}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px)}
+h3{font-size:22px;margin:22px 0 8px}
+p{margin:0 0 12px}
+a{color:inherit}
+code,kbd,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em}
+code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink)}
+.top .lede{font-size:19px;max-width:62ch;margin:14px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:4px 28px;margin:0 0 6px}
+.figs b{display:block;font:700 clamp(30px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.figs span{font-size:15px;opacity:.92}
+nav.toc{position:relative;z-index:5;background:var(--band);color:var(--bandink);padding:8px max(5vw,16px);border-top:1px solid rgba(255,255,255,.25)}
+nav.toc .wrap{display:flex;flex-wrap:wrap;gap:4px 6px}
+nav.toc a{text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600;font-size:15px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:rgba(255,255,255,.18);outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+section{border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}
+.tag{display:inline-block;background:var(--band);color:#fff;font:700 15px/1 "Barlow Semi Condensed",sans-serif;padding:6px 9px;border-radius:5px;white-space:nowrap}
+.tag.int{background:light-dark(#6b3fa0,#4a2a70)}
+.meta{color:var(--mut);font-size:15px;margin:4px 0 14px}
+.meta b{color:var(--ink);font-weight:600}
+.prog{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.goal{font-size:17.5px;max-width:70ch}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 40px;align-items:start;margin-top:18px}
+.step>.fig-col{position:sticky;top:64px}
+.step.one{grid-template-columns:minmax(0,1fr)}.step.one>.fig-col{position:static;order:-1}.step.one>div:not(.fig-col){max-width:880px}
+.step.pb{grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr)}
+@media(max-width:980px){.step,.step.pb{grid-template-columns:minmax(0,1fr)}.step>.fig-col{position:static;order:-1}}
+figure{margin:0}
+figcaption{color:var(--mut);font-size:14.5px;margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.scroll{overflow-x:auto}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:Barlow,system-ui,sans-serif}
+.sv{width:100%;height:auto;color:var(--ink)}
+.hp{paint-order:stroke;stroke:#e6c58f;stroke-width:3.5px;stroke-linejoin:round}
+.hc{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+[hidden]{display:none!important}
+.wl tbody tr{cursor:pointer}
+.wl tbody tr.cur td{background:var(--panel2)}
+details{margin:10px 0}summary{cursor:pointer;padding:10px 0}
+.ck{list-style:none;margin:8px 0 14px;padding:0}
+.ck>li{margin:0 0 4px}
+.ck label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;align-items:start;padding:7px 8px;border-radius:8px;cursor:pointer}
+.ck label:hover{background:var(--panel)}
+.ck input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--or)}
+.ck input:checked+span{color:var(--mut)}
+.ck input:checked+span b,.ck input:checked+span code{color:var(--mut)}
+.ck ul{margin:6px 0 0;padding-left:18px}
+.ck .n{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--or);margin-right:4px}
+.note{border-left:4px solid var(--or);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.warn{border-left:4px solid var(--warn);background:var(--warnbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.okbox{border-left:4px solid var(--ok);background:var(--okbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.warn b:first-child,.okbox b:first-child,.note b:first-child{font-weight:700}
+pre.cmd{position:relative;background:light-dark(#14161b,#0a0c10);color:#e9ecf2;border-radius:8px;padding:12px 70px 12px 14px;margin:8px 0 12px;font:14.5px/1.5 "IBM Plex Mono",monospace;overflow-x:auto;white-space:pre}
+pre.cmd .c{color:#8fa1b3}
+.copy{position:absolute;top:6px;right:6px;font:600 13px Barlow,sans-serif;background:#2e333d;color:#fff;border:0;border-radius:6px;padding:8px 10px;min-height:34px;cursor:pointer}
+.copy:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button.b,.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b:hover,.seg button:hover{border-color:var(--or)}
+button.b.pri{background:var(--or);border-color:var(--or);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cap{min-height:3.2em;font-size:15.5px;background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:8px}
+.cap b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(0,0,0,.15)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.gantt{margin:14px 0 6px}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:10px;margin:6px 0}
+.lane>span{font-weight:600;font-size:15px}
+.track{position:relative;height:40px;background:var(--panel);border-radius:6px}
+.seg-g{position:absolute;top:4px;bottom:4px;border-radius:4px;color:#fff;font:600 13.5px/32px Barlow,sans-serif;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:clip;background:var(--band)}
+.seg-g.m{background:light-dark(#3a6fd8,#2c4f9e)}.seg-g.w{background:var(--panel2);color:var(--mut)}.seg-g.i{background:light-dark(#6b3fa0,#4a2a70)}.seg-g.e2{background:light-dark(#b0440c,#7a2d07)}
+.ticks{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
+.ticks div{position:relative;height:18px;font-size:13px;color:var(--mut)}
+.ticks i{position:absolute;transform:translateX(-50%);font-style:normal}
+.calc{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}
+.calc label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.calc input{font:500 16px "IBM Plex Mono",monospace;width:8.5em;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.calc output{font:600 22px "IBM Plex Mono",monospace;white-space:nowrap}
+.flip{perspective:1600px}
+.flip-in{position:relative;transition:transform .9s cubic-bezier(.3,.1,.2,1);transform-style:preserve-3d}
+.flip.back .flip-in{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.b{position:absolute;inset:0;transform:rotateY(180deg)}
+.dim{opacity:.13;transition:opacity .25s}
+.hi{opacity:1}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.flowp{fill:none;stroke-dasharray:7 21;stroke-linecap:round;animation:flow .9s linear infinite;opacity:0}
+.sys .w{transition:opacity .25s}
+.sys[data-m=motor] .w:not(.g-motor),.sys[data-m=logic] .w:not(.g-logic),.sys[data-m=sig] .w:not(.g-sig),.sys[data-m=gnd] .w:not(.g-gnd){opacity:.12}
+.sys[data-m=motor] .flowp.g-motor,.sys[data-m=logic] .flowp.g-logic,.sys[data-m=sig] .flowp.g-sig{opacity:1}
+.star{opacity:0}.sys[data-m=gnd] .star{opacity:1}
+@keyframes pulse{0%,100%{r:14;opacity:.9}50%{r:22;opacity:.35}}
+.sys[data-m=gnd] .star circle.p{animation:pulse 1.6s ease-in-out infinite}
+.draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .7s ease}
+.draw.off{stroke-dashoffset:1}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+.blink{animation:blink 1s steps(1) infinite}
+.muted{color:var(--mut)}
+.small{font-size:14.5px}
+.pill{display:inline-block;font:600 13px Barlow,sans-serif;padding:2px 7px;border-radius:99px;background:var(--panel2);color:var(--mut);white-space:nowrap}
+.pill.add{background:light-dark(#fff0e6,#3a1d0c);color:var(--or)}
+.wl td:first-child{white-space:nowrap}
+footer{color:var(--mut);font-size:14.5px}
+@media(prefers-reduced-motion:reduce){.flowp,.blink,.sys[data-m=gnd] .star circle.p{animation:none}.flip-in,.draw{transition:none}.flowp{stroke-dasharray:none;opacity:0!important}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td.num{text-align:left}.lane{grid-template-columns:5.2em minmax(0,1fr)}.ticks{grid-template-columns:5.2em minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#prot,#psu,#buck,#enc{min-width:470px}}
+#resumo tr.grp td{background:var(--panel2);padding-top:10px}
+#pbd{max-height:max(560px,calc(100vh - 210px))}
+@media print{nav.toc,.copy,.ctrl,.seg,button{display:none!important}.step>.fig-col{position:static}.flowp{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>Parte elétrica do pêndulo com roda de reação</h1>
+  <p class="lede">Do ferro de solda ao motor girando: cada ligação desenhada, na ordem de montagem, com o que medir antes de ligar. Segue o guia de montagem física do grupo (tarefas M5, E1 a E6 e I1 a I4), na versão simplificada que o grupo escolheu: Black Pill numa protoboard e alimentada pelo USB-C do notebook, telemetria pelo mesmo cabo, fonte de 12 V direto no IBT-2 com dois capacitores nos fios, sem buck, sem fusível, sem placa de proteção e sem adaptador serial.</p>
+  <div class="figs">
+   <div><b>≈ 8¼ h</b><span>de parte elétrica, 1ª vez</span></div>
+   <div><b>≈ 2¼ h</b><span>livres para ajudar a mecânica, com 2 pessoas</span></div>
+   <div><b>22 ligações</b><span>na protoboard, conferidas por script</span></div>
+   <div><b>0 V</b><span>em toda fileira, menos a do A4, com a Black Pill fora e os 12 V ligados</span></div>
+  </div>
+ </div>
+</header>
+<nav class="toc" aria-label="Seções"><div class="wrap">
+ <a href="#visao">Visão geral</a><a href="#tempo">Tempo</a><a href="#regras">Regras</a><a href="#material">Material</a><a href="#solda">Solda</a><a href="#m5">M5 Motor</a><a href="#proto">P Protoboard</a><a href="#e1">E1 Black Pill</a><a href="#e4">E4 Potência</a><a href="#ibt">IBT-2</a><a href="#e5">E5 12 V</a><a href="#e6">E6 Chicotes</a><a href="#integracao">I1–I4</a><a href="#mestre">Tabela mestre</a><a href="#apresentacao">Apresentação</a><a href="#problemas">Problemas</a><a href="#resumo">Resumo</a>
+</div></nav>
+
+<section id="visao" class="band"><div class="wrap">
+ <div class="head"><h2>Como a energia e os sinais andam</h2></div>
+ <p class="goal">Antes de soldar, vale entender os quatro caminhos. Escolha um para ver por onde ele passa.</p>
+ <div class="seg" role="group" aria-label="Caminho mostrado">
+  <button data-m="motor" aria-pressed="true">Corrente do motor (12 V)</button><button data-m="logic" aria-pressed="false">Lógica (5 V e 3,3 V)</button><button data-m="sig" aria-pressed="false">Sinais</button><button data-m="gnd" aria-pressed="false">Terra em estrela</button><button data-m="all" aria-pressed="false">Tudo</button>
+ </div>
+ <figure>
+  <div class="scroll"><svg id="sys" class="sys sv" data-m="motor" viewBox="0 0 1040 640" role="img" aria-label="Diagrama do sistema elétrico: fonte, capacitores nos fios, IBT-2, motor, protoboard com Black Pill, MPU6050, sensores ópticos e PC" style="min-width:820px"></svg></div>
+  <div class="cap" id="sysCap" aria-live="polite"></div>
+  <figcaption>Desenho de blocos: a Black Pill aparece deitada para caber. A posição real de cada fio na protoboard está na seção P.</figcaption>
+ </figure>
+ <div class="grid2" style="margin-top:22px">
+  <div><h3>O que cada bloco faz</h3>
+   <table class="stack"><thead><tr><th>Bloco</th><th>Função</th></tr></thead><tbody>
+    <tr><td><b>Fonte 12 V ≥ 10 A</b></td><td>energia de tudo; o motor 775 puxa mais de 10 A na partida.</td></tr>
+    
+    <tr><td><b>2 capacitores 4700 µF</b></td><td>soldados nos fios B+ e B−, perto do IBT-2: seguram os picos quando o motor freia e devolve energia.</td></tr>
+    <tr><td><b>IBT-2 (BTS7960)</b></td><td>ponte H: liga o motor num sentido (RPWM) ou no outro (LPWM); EN baixo = desligada.</td></tr>
+    <tr><td><b>Notebook (USB-C)</b></td><td>alimenta a Black Pill e recebe a telemetria. O firmware é gravado pelo ST-Link.</td></tr>
+   </tbody></table></div>
+  <div><h3>&nbsp;</h3>
+   <table class="stack"><thead><tr><th>Bloco</th><th>Função</th></tr></thead><tbody>
+    <tr><td><b>Black Pill F411</b></td><td>controle; o regulador dela gera o 3,3 V de toda a lógica.</td></tr>
+    <tr><td><b>MPU6050</b></td><td>ângulo e velocidade do braço, por I2C (PB6/PB7).</td></tr>
+    <tr><td><b>2 sensores ópticos</b></td><td>encoder da roda em quadratura: 160 contagens por volta (PA15/PB3).</td></tr>
+    <tr><td><b>Divisor 10 k / 2,2 k</b></td><td>leva a tensão do barramento (÷ 5,545) ao PA4; falta de tensão = falha 4.</td></tr>
+   </tbody></table></div>
+ </div>
+</div></section>
+
+<section id="tempo" class="band"><div class="wrap">
+ <div class="head"><h2>Quanto tempo leva: ≈ 8¼ h</h2></div>
+ <p class="goal">Os tempos do guia são de trabalho ativo de quem já soldou. Para a primeira vez, use a coluna “realista”. Termine pelo menos 2 dias antes da apresentação: a primeira energização (I3 e I4) costuma revelar um mau contato ou um sensor fora de quadratura, e isso leva horas.</p>
+ <div class="gantt" id="gantt" aria-label="Plano com duas pessoas"></div>
+ <div class="ticks"><span></span><div id="ticks"></div></div>
+ <p class="small muted" style="margin-top:8px">Laranja: trilha elétrica · azul: trilha mecânica (o M5 está nela no guia) · roxo: integração · cinza: espera. E6a é o chicote do IBT-2; E6b, os do braço, que esperam o M10 (braço no pivô), pronto ≈ 5 h depois do início no plano do guia. Por isso o fim é o mesmo com 1 ou 2 pessoas: com 2, a Pessoa A fica livre depois de ≈ 2¾ h e, ajudando na mecânica, adianta o M10 e tudo o que vem depois.</p>
+ <div class="grid2" style="margin-top:18px">
+  <div class="scroll"><table class="stack" id="ttab"><thead><tr><th>Tarefa</th><th>O que é</th><th class="num">Guia</th><th class="num">Realista</th><th>Depende de</th></tr></thead><tbody></tbody></table></div>
+  <div>
+   <h3 style="margin-top:0">Calendário sugerido</h3>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="cal-1"><span><b>Dia 1:</b> A faz P, E1, E6a e E5; B faz M5 e E4 e prepara a bandeja.</span></label></li>
+    <li><label><input type="checkbox" data-k="cal-2"><span><b>Dia 2:</b> E6b com o braço já no pivô (M10); I1 a I4 com o grupo (I5 e I6 em seguida).</span></label></li>
+    <li><label><input type="checkbox" data-k="cal-4"><span><b>Folga:</b> 1 a 2 dias antes da apresentação, para consertos e ensaio.</span></label></li>
+   </ul>
+   <p class="small muted">Sozinho: os mesmos passos em sequência, ≈ 8¼ h, em 2 dias de bancada.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="regras" class="band"><div class="wrap">
+ <div class="head"><h2>Regras de ouro e as armadilhas que queimam placa</h2></div>
+ <div class="step">
+  <div>
+   <h3 style="margin-top:0">As 4 regras do guia (docs/ligacoes.md)</h3>
+   <ol>
+    <li>Toda a lógica é de <b>3,3 V</b>: MPU6050, sensores ópticos e o VCC do IBT-2 ligam no 3V3 da Black Pill. Sem conversor de nível.</li>
+    <li>A Black Pill vive do USB-C do notebook o tempo todo. <b>Nada externo liga no pino 5V</b>: os 12 V só vão ao IBT-2.</li>
+    <li>Os capacitores vão com a faixa “−” no fio preto (B−), e os fios grossos da fonte ao IBT-2 ficam bem presos: o B− nunca pode soltar com a fonte ligada.</li>
+    <li>Os 12 V só entram depois de conferir tudo com o multímetro, com uma segunda pessoa.</li>
+    <li>Nos testes com o motor, o <b>notebook fica na bateria</b>, fora do carregador: menos ruído no USB e nenhum laço de terra entre o carregador e a fonte.</li>
+   </ol>
+   <h3>Armadilhas desta montagem</h3>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="tr-1"><span><b>Trincas em pontas opostas.</b> Na fileira da esquerda, 5V · G · 3V3 são os 3 primeiros pinos, colados no USB-C: o 5V é o 1º. Na da direita, são os 3 últimos, na ponta do SWD: o 3V3 é o último. Nada externo liga no 5V; os módulos e o IBT-2 usam o 3V3 (veja o desenho). A figura 16 do guia mostra a fileira da esquerda invertida: vale a serigrafia da placa.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-2"><span><b>Números da protoboard.</b> Os números e letras impressos não batem com esta página. Conte as fileiras a partir do USB-C, pelo nome do pino ao lado, e marque com caneta as fileiras 1 e 20 dos dois lados.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-3"><span><b>Trilho cortado no meio.</b> Em muitas protoboards a linha azul e a vermelha são interrompidas na metade. Teste com o multímetro (passo 3 da seção P) antes de confiar num trilho.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-4"><span><b>Trilho + da esquerda.</b> Fica vazio, coberto com fita. Assim o único + da protoboard é o 3V3 da direita e nada encosta 5 V num trilho por engano.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-5"><span><b>Polaridade.</b> Eletrolítico com a faixa “−” no fio B− (preto); vermelho no V+ e no B+. Capacitor invertido esquenta e pode estourar ao ligar a fonte.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-6"><span><b>Sem fusível.</b> Num curto, quem desliga é a proteção da própria fonte. Use fonte chaveada com proteção contra curto, mantenha os fios longe da roda e a chave do filtro de linha ao alcance.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-8"><span><b>B− solto.</b> O GND da lógica encosta na potência por um fio só (T21). Se o fio grosso B− soltar com a fonte ligada, a corrente do motor procura voltar por ele e pelo notebook. Aperte bem os bornes.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-9"><span><b>12 V na protoboard.</b> O R1 de 10 kΩ fica soldado no fio B+, junto dos capacitores. O fio que chega à protoboard nunca traz 12 V direto: mesmo num furo errado, passa no máximo ≈ 1 mA.</span></label></li>
+    <li><label><input type="checkbox" data-k="tr-10"><span><b>Jumper solto.</b> A vibração do motor solta jumper de protoboard. Fita por cima das pontas e abraçadeira em cada chicote (I1).</span></label></li>
+   </ul>
+  </div>
+  <div class="fig-col"><figure class="card">
+   <svg id="trap" class="sv" viewBox="0 0 680 432" role="img" aria-label="Black Pill na protoboard com o USB-C para baixo: 5V, G e 3V3 são os três primeiros pinos da esquerda e os três últimos da direita; nada liga no 5V, e os módulos usam o 3V3"></svg>
+   <figcaption>As duas trincas de alimentação ficam em pontas opostas. O 1º pino da esquerda é o 5V do USB (nada liga nele); o último da direita é o 3V3, que vai ao trilho +.</figcaption>
+  </figure></div>
+ </div>
+</div></section>
+
+<section id="material" class="band"><div class="wrap">
+ <div class="head"><h2>Material da parte elétrica</h2><span class="prog" data-p="mat"></span></div>
+ <p class="goal">Separe tudo na bancada antes de ligar o ferro. <span class="pill add">fora da lista</span> marca o que não está na lista de compras do guia, mas facilita muito.</p>
+ <div class="grid2" id="mat">
+  <div><h3>Protoboard</h3><ul class="ck">
+   <li><label><input type="checkbox" data-k="mat-1"><span>protoboard de 830 furos (a da foto), com os trilhos testados no passo 3 da seção P</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-2"><span>jumpers macho-macho (≥ 10) para a protoboard e macho-fêmea (≥ 25) para os módulos e os chicotes</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-4"><span>resistores: 2 × 10 kΩ (marrom, preto, laranja) e 1 × 2,2 kΩ (vermelho, vermelho, vermelho)</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-5"><span>6 cerâmicos 100 nF (“104”): 1 na protoboard, 3 no motor, 1 nos fios do IBT-2, 1 reserva</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-6"><span>caneta permanente e fita para marcar as fileiras e cobrir o trilho + da esquerda <span class="pill add">fora da lista</span></span></label></li>
+  </ul>
+  <h3>Potência</h3><ul class="ck">
+   <li><label><input type="checkbox" data-k="mat-7"><span>fonte chaveada 12 V ≥ 10 A (nunca ATX) e cabo de força, se for “colmeia”</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-9"><span>2 eletrolíticos 4700 µF / 35 V (25 V ou mais serve)</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-10"><span>fio de silicone 14 AWG vermelho e preto, da fonte ao IBT-2</span></label></li>
+  </ul></div>
+  <div><h3>Módulos</h3><ul class="ck">
+   <li><label><input type="checkbox" data-k="mat-12"><span>WeAct Black Pill STM32F411CEU6 (cristal 25 MHz)</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-13"><span>cabo USB-C de dados (não só de carga) para o notebook: ele alimenta e lê a telemetria</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-13s"><span>ST-Link V2 e 3 jumpers fêmea-fêmea (GND, DIO, CLK) para gravar o firmware</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-14"><span>ponte H IBT-2; MPU6050 (GY-521); 2 sensores ópticos de fenda (LM393)</span></label></li>
+  </ul>
+  <h3>Fios e acabamento</h3><ul class="ck">
+   <li><label><input type="checkbox" data-k="mat-15"><span>fio 22–24 AWG de várias cores para os chicotes do braço</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-16"><span>termo-retrátil fino (sinais) e grosso (14 AWG); abraçadeiras; fita isolante</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-17"><span>fita crepe para etiquetar cada fio com o número T1 a T22 <span class="pill add">fora da lista</span></span></label></li>
+   <li><label><input type="checkbox" data-k="mat-18"><span>filtro de linha com chave, para desligar tudo num gesto <span class="pill add">fora da lista</span></span></label></li>
+  </ul>
+  <h3>Ferramentas</h3><ul class="ck">
+   <li><label><input type="checkbox" data-k="mat-19"><span>ferro com ponta cônica e uma ponta grossa (chanfrada) para o 14 AWG; estanho; malha dessoldadora</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-20"><span>multímetro com continuidade; alicate de corte; decapador; soprador ou isqueiro; lupa; óculos</span></label></li>
+   <li><label><input type="checkbox" data-k="mat-21"><span>PC do projeto com o ambiente (.venv e PlatformIO); analisador lógico (opcional)</span></label></li>
+  </ul></div>
+ </div>
+</div></section>
+
+<section id="solda" class="band"><div class="wrap">
+ <div class="head"><h2>Antes de tudo: solda boa, sem ponte</h2></div>
+ <div class="step">
+  <div>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="so-1"><span><span class="n">1</span>Ferro a 330–350 °C. Ponta limpa e estanhada (brilhando).</span></label></li>
+    <li><label><input type="checkbox" data-k="so-2"><span><span class="n">2</span>Encoste a ponta ao mesmo tempo no pino e na ilha e conte 1 a 2 s.</span></label></li>
+    <li><label><input type="checkbox" data-k="so-3"><span><span class="n">3</span>Encoste o estanho no pino, do lado oposto ao ferro, não na ponta: ele tem que correr sozinho.</span></label></li>
+    <li><label><input type="checkbox" data-k="so-4"><span><span class="n">4</span>Tire o estanho, depois o ferro. Não mexa por 3 s.</span></label></li>
+    <li><label><input type="checkbox" data-k="so-5"><span><span class="n">5</span>Confira: cone liso e brilhante abraçando o pino. Bolinha fosca é solda fria: reaqueça. Ponte com a ilha vizinha: tire com a malha.</span></label></li>
+   </ul>
+   <div class="note"><b>Fios.</b> Decape 3 a 5 mm, torça os fios e estanhe a ponta. <b>O termo-retrátil entra no fio antes de soldar</b>: é o esquecimento mais comum numa emenda.</div>
+   <div class="note"><b>14 AWG e carcaça do motor.</b> Ponta grossa, 350 °C e 3 a 5 s: a peça grande puxa o calor. Se o estanho não molha, falta calor, não estanho.</div>
+   <div class="note"><b>Ponta que vai na protoboard.</b> Sempre um pino macho (metade de um jumper emendada no fio), nunca fio desencapado: o cobre torcido abre a mola do furo e solta.</div>
+  </div>
+  <div class="fig-col"><figure class="card">
+   <svg id="solder" class="sv" viewBox="0 0 560 300" role="img" aria-label="Sequência de uma solda em corte: aquecer pino e ilha, alimentar estanho, retirar estanho, retirar ferro; ao lado, solda fria e ponte"></svg>
+   <div class="ctrl"><button class="b" id="soPrev">◀</button><button class="b pri" id="soPlay">▶ Animar</button><button class="b" id="soNext">▶</button></div>
+   <div class="cap" id="soCap"></div>
+  </figure></div>
+ </div>
+</div></section>
+
+<section id="m5" class="band"><div class="wrap">
+ <div class="head"><span class="tag">M5</span><h2>Motor: capacitores e chicote</h2><span class="prog" data-p="m5"></span></div>
+ <p class="meta"><b>1 pessoa</b> · 40–50 min · depende de: nada. No guia fica na trilha mecânica, mas é solda: faça junto com a elétrica.</p>
+ <p class="goal">Três capacitores de 100 nF cortam o ruído das escovas (que trava o I2C do MPU6050) e o par trançado leva a corrente ao IBT-2.</p>
+ <div class="step">
+  <div><ul class="ck" data-g="m5">
+   <li><label><input type="checkbox" data-k="m5-1"><span><span class="n">1</span>Meça o caminho do chicote com barbante, numa montagem a seco: do motor (topo do braço), descendo pelo braço, perto do pivô, até os bornes M+ e M− do IBT-2 na bandeja, com o braço de um batente ao outro. Some 10 cm.</span></label></li>
+   <li><label><input type="checkbox" data-k="m5-2"><span><span class="n">2</span>Corte o vermelho e o preto de 14 AWG nesse comprimento e trance (≈ 1 volta a cada 2 cm: prenda as pontas numa furadeira e gire devagar). Estanhe as 4 pontas.</span></label></li>
+   <li><label><input type="checkbox" data-k="m5-3"><span><span class="n">3</span>Lixe um ponto da carcaça perto dos terminais até o metal brilhar e estanhe esse ponto primeiro (ponta grossa, 350 °C).</span></label></li>
+   <li><label><input type="checkbox" data-k="m5-4"><span><span class="n">4</span>Capacitores com pernas curtas (≈ 5 mm): <b>C1</b> entre os dois terminais; <b>C2</b> do terminal + ao ponto lixado; <b>C3</b> do terminal − ao ponto lixado.</span></label></li>
+   <li><label><input type="checkbox" data-k="m5-5"><span><span class="n">5</span>Termo-retrátil nos fios. Vermelho no terminal + (o da marca vermelha), preto no outro. Etiquete a outra ponta: <b>M+</b> e <b>M−</b>.</span></label></li>
+   <li><label><input type="checkbox" data-k="m5-6"><span><span class="n">6</span>Teste: em continuidade, <b>não apita</b> entre cada terminal e a carcaça. Entre os dois terminais apita: é o enrolamento (0,3 a 1 Ω), normal.</span></label></li>
+  </ul>
+  <div class="warn"><b>Nunca</b> meça a corrente do motor com o multímetro em série: a partida do 775 passa de 10 A e queima o fusível do multímetro.</div></div>
+  <div class="fig-col"><figure class="card">
+   <svg id="motor" class="sv" viewBox="0 0 520 380" role="img" aria-label="Motor 775 visto por trás com os três capacitores: C1 entre os terminais, C2 e C3 de cada terminal à carcaça, e o chicote trançado"></svg>
+   <div class="ctrl"><button class="b" id="moPrev">◀</button><button class="b pri" id="moPlay">▶ Animar</button><button class="b" id="moNext">▶</button></div>
+   <div class="cap" id="moCap"></div>
+  </figure></div>
+ </div>
+</div></section>
+
+<section id="proto" class="band"><div class="wrap">
+ <div class="head"><span class="tag">P</span><h2>Protoboard, fileira a fileira</h2><span class="prog" data-p="pb"></span></div>
+ <p class="meta"><b>1 pessoa</b> · ≈ 40 min · depende de: barras soldadas na Black Pill (já estão, na sua foto) · <b>sem 12 V</b></p>
+ <p class="goal">A Black Pill fica como na foto, USB-C para baixo, e cada fio sai dos 2 furos livres de uma fileira ou de um trilho. São 22 ligações, T1 a T22, conferidas por script: cada sinal no pino certo, nenhuma ligação a mais, nada nas fileiras do 5V e os 12 V fora da protoboard.</p>
+ <div class="step pb">
+  <div><ul class="ck">
+   <li><label><input type="checkbox" data-k="pbs-1"><span><span class="n">1</span><b>Posição.</b> USB-C para baixo, como na foto: a fileira de pinos da esquerda começa em 5V, G, 3V3, B10; a da direita, em B12, B13. Em cada fileira de pino só os <b>2 furos de fora</b> ficam livres; os outros estão embaixo da placa.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-2"><span><span class="n">2</span><b>Esqueça os números impressos.</b> Conte as fileiras a partir do USB-C: a 1 é a do 5V (esquerda) e do B12 (direita). Marque com caneta as fileiras 1 e 20 dos dois lados e a fileira 23 da esquerda: é o <b>nó do A4</b>, 3 fileiras acima do VB, sem pino nenhum.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-3"><span><span class="n">3</span><b>Trilhos.</b> USB-C fora, multímetro em continuidade: uma ponta no trilho na altura da fileira 1, a outra na altura da fileira 27. Tem que apitar no − da esquerda, no − da direita e no + da direita (linha azul = −, vermelha = +). Se não apitar, o trilho é cortado no meio: ponha um jumper curto atravessando o corte.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-4"><span><span class="n">4</span><b>Fita no trilho + da esquerda</b> (o de dentro, mais perto da Black Pill). Ele não é usado: o único + da protoboard é o 3V3 da direita.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-5"><span><span class="n">5</span><b>T1 a T4, alimentação</b>, com o USB-C fora: G da esquerda (fileira 2) ao − da esquerda; G da direita (fileira 19) ao − da direita; 3V3 da direita (fileira 20) ao + da direita; e uma ponte do − da esquerda ao − da direita, por cima da ponta do SWD.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-6"><span><span class="n">6</span><b>Primeira medida</b>, só com o USB-C, sem módulos, ponta preta no trilho −: + da direita = <b>3,3 V</b>; fileira do 5V ≈ 5 V (4,5 a 5,2 V); trilho + da esquerda = 0 V. Tire o USB-C.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-7"><span><span class="n">7</span><b>T5 a T8, componentes</b>, com o USB-C fora: R3 (10 kΩ) da fileira do B10 ao −; C1 (100 nF) da fileira do A4 ao −; jumper da fileira do A4 ao nó do A4; R2 (2,2 kΩ) do nó do A4 ao −. Se o resistor não couber deitado no vão, ponha em pé, com uma perna dobrada rente ao corpo.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-8"><span><span class="n">8</span><b>Confira</b> pelas duas tabelas abaixo. Uma segunda pessoa risca a lista das 22 ligações.</span></label></li>
+   <li><label><input type="checkbox" data-k="pbs-9"><span><span class="n">9</span><b>T9 a T16</b> entram nos testes do E1 (MPU6050 e sensores); <b>T17 a T22</b>, só na integração (IBT-2 e medida do B+). Nas fileiras do 5V não entra nada.</span></label></li>
+  </ul>
+  <div class="scroll"><table class="stack"><thead><tr><th>USB-C fora, multímetro em Ω</th><th>Esperado</th></tr></thead><tbody>
+   <tr><td>G da esquerda e − da esquerda · G da direita e − da direita</td><td>apita</td></tr>
+   <tr><td>− da esquerda e − da direita</td><td>apita (ponte T4)</td></tr>
+   <tr><td>3V3 da direita e + da direita</td><td>apita</td></tr>
+   <tr><td>fileira do B10 e −</td><td>≈ 10 kΩ (com a Black Pill encaixada, um pouco menos é normal)</td></tr>
+   <tr><td>nó do A4 e −</td><td class="nw">≈ 2,2 kΩ</td></tr>
+   <tr><td>fileira do A4 e nó do A4</td><td>apita</td></tr>
+   <tr><td>fileira do 5V e + da direita · + da direita e −</td><td>não apita (um bip curto ao encostar é capacitor carregando)</td></tr>
+   <tr><td>trilho + da esquerda e qualquer furo</td><td>aberto</td></tr>
+  </tbody></table></div>
+  <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Só com o USB-C, ponta preta no −</th><th>Esperado</th></tr></thead><tbody>
+   <tr><td>trilho + da direita</td><td class="nw">3,25 a 3,35 V</td></tr>
+   <tr><td>fileira do 5V (1ª da esquerda)</td><td class="nw">4,5 a 5,2 V</td></tr>
+   <tr><td>trilho + da esquerda · nó do A4 · fileira do B10</td><td class="nw">0 V</td></tr>
+  </tbody></table></div></div>
+  <div class="fig-col"><figure class="card">
+   <div class="scroll"><svg id="pbd" class="sv" viewBox="-20 40 860 772" role="img" aria-label="Protoboard vista de cima com a Black Pill de USB-C para baixo, os trilhos e as 22 ligações numeradas" style="min-width:680px"></svg></div>
+   <div class="ctrl"><button class="b" id="pbPrev" aria-label="Ligação anterior">◀</button><button class="b pri" id="pbNext">Passo a passo ▶</button><button class="b" id="pbAll">Tudo</button></div>
+   <div class="cap" id="pbCap" aria-live="polite"></div>
+   <figcaption>Vista de cima, USB-C para baixo, como na foto. Fileiras contadas a partir do USB-C; os números impressos na protoboard não valem aqui.</figcaption>
+  </figure></div>
+ </div>
+ <h3>As 22 ligações (para riscar)</h3>
+ <p class="small muted">Toque numa linha para ver a ligação no desenho.</p>
+ <div class="scroll"><table class="wl" id="plist"><thead><tr><th>✓</th><th>Nº</th><th>De</th><th>Até</th><th>Quando</th><th>Rede</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="e1" class="band"><div class="wrap">
+ <div class="head"><span class="tag">E1</span><h2>Black Pill: gravar e testar os módulos</h2><span class="prog" data-p="e1"></span></div>
+ <p class="meta"><b>1 pessoa</b> · 1 h (realista 1 h 30) · depende de: P, passos 1 a 8 · <b>sem 12 V</b></p>
+ <p class="goal">Gravar o firmware novo (telemetria pelo USB) e testar cada módulo já no furo definitivo da protoboard (T9 a T16). Um defeito achado aqui custa um jumper trocado, e os testes deixam a protoboard pronta.</p>
+ <div class="step one">
+  <div><ul class="ck">
+   <li><label><input type="checkbox" data-k="e1-0"><span><span class="n">0</span><b>Primeiro de tudo: compilar o firmware novo</b>, com a Black Pill sozinha no USB (sem protoboard montada). Tem que terminar com <code>SUCCESS</code>. Se der erro, pare aqui e mande a saída: é a única parte do projeto ainda não testada.</span></label>
+    <pre class="cmd">cd firmware &amp;&amp; pio run &amp;&amp; cd ..</pre></li>
+   <li><label><input type="checkbox" data-k="e1-1"><span><span class="n">1</span><b>Barras</b> (já soldadas na sua foto): nenhuma ponte entre pinos (lupa). O conector SWD de 4 pinos na ponta de cima é o do ST-Link, que grava o firmware. Se faltar soldar alguma, solde com as barras espetadas na protoboard, rápido em cada pino, para ficarem retas.</span></label></li>
+   <li><label><input type="checkbox" data-k="e1-2"><span><span class="n">2</span><b>Gravar o firmware novo</b>, o que manda a telemetria pelo USB (arquivos do <code>telemetria_usb.zip</code> já no repositório). A gravação é pelo <b>ST-Link V2</b>, no conector SWD de 4 pinos: GND → GND, SWDIO → DIO, SWCLK → CLK. Com o USB-C ligado, o 3V3 do ST-Link fica solto (a placa já tem energia pelo USB).</span></label>
+    <pre class="cmd">cd firmware &amp;&amp; pio run -t upload &amp;&amp; cd ..</pre>
+    <p class="small">No Windows, o ST-Link pode pedir driver: instale o “ST-LINK USB driver” da ST ou, no Zadig, WinUSB para o “STM32 STLink”.</p></li>
+   <li><label><input type="checkbox" data-k="e1-3"><span><span class="n">3</span>Aperte NRST. O LED da placa (PC13) dá uma piscada curta por segundo: estado PARADO (veja no I3).</span></label></li>
+   <li><label><input type="checkbox" data-k="e1-4"><span><span class="n">4</span><b>Telemetria pelo USB:</b> o notebook passa a ver a Black Pill como uma porta serial, no mesmo cabo USB-C. Nenhum fio a mais.</span></label>
+    <pre class="cmd"><span class="c"># descobre a porta (no Windows: COMx no Gerenciador de Dispositivos)
+</span>ls /dev/ttyACM*
+python tools/telemetry_log.py --porta /dev/ttyACM0</pre>
+    <p class="small">Digite <code>diag</code>: a linha do relógio diz <code>cristal 25 MHz</code>. Um erro do MPU6050 é esperado agora (ainda não está ligado).</p></li>
+   <li><label><input type="checkbox" data-k="e1-5"><span><span class="n">5</span><b>MPU6050</b> (aba a): tire o USB-C, ligue T9 a T12 e religue. <code>diag</code> mostra <code>WHO_AM_I=0x68</code> (0x70, 0x72 e 0x98 também servem) e <code>erros_i2c=0</code>. Com a seta Y do módulo para cima, a aceleração em y fica perto de +1 g.</span></label></li>
+   <li><label><input type="checkbox" data-k="e1-6"><span><span class="n">6</span><b>Sensores ópticos</b> (aba b): tire o USB-C, ligue T13 a T16 (o VCC e o GND se dividem na ponta, para os dois sensores) e religue. Etiquete um como <b>A</b> e o outro como <b>B</b>. Passe um cartão na fenda de cada um: o LED do módulo pisca e a contagem do encoder (<code>diag</code>) muda.</span></label></li>
+   <li><label><input type="checkbox" data-k="e1-7"><span><span class="n">7</span>Opcional: PulseView com canal 0 em PA15, canal 1 em PB3, GND comum, 1 MHz: bordas limpas, sem repiques.</span></label></li>
+  </ul>
+  <div class="okbox"><b>Aceite:</b> gravação sem erro; uma piscada por segundo; porta USB aparecendo no notebook; cristal 25 MHz; MPU6050 e os dois sensores respondendo.</div>
+  <div class="note"><b>Jumpers.</b> Macho na protoboard, fêmea no módulo. Encaixe e tire jumpers sempre com o USB-C fora, e cada um no furo do desenho da seção P.</div>
+  <details><summary><b>Se falhar</b></summary><ul>
+   
+   <li>ST-Link não acha a placa → confira GND, DIO e CLK (DIO e CLK trocados é o erro mais comum); segure NRST, rode o comando e solte NRST assim que a gravação começar; no Windows, instale o driver do ST-Link.</li>
+   <li>Porta USB não aparece → firmware antigo gravado, cabo só de carga, ou o cristal não partiu (o USB precisa dele).</li>
+   <li>Relógio INTERNO → o cristal não partiu; funciona, mas anote para o relatório.</li>
+  </ul></details></div>
+  <div class="fig-col"><figure class="card">
+   <div class="seg" role="group" aria-label="Ligação mostrada" id="e1tabs">
+    <button data-t="pins" aria-pressed="true">Pinos</button><button data-t="mpu" aria-pressed="false">a) MPU6050</button><button data-t="opt" aria-pressed="false">b) Sensores</button>
+   </div>
+   <div class="scroll"><svg id="bp" class="sv" viewBox="0 130 900 200" role="img" aria-label="Black Pill vista de cima, com os pinos usados e as ligações de bancada" style="min-width:760px"></svg></div>
+   <div class="ctrl"><button class="b pri" id="bpPlay">▶ Fio a fio</button></div>
+   <div class="cap" id="bpCap" aria-live="polite"></div>
+   <figcaption>Mapa dos pinos com o USB-C à esquerda. Gire o desenho 90° no sentido anti-horário e ele fica como na protoboard: a fileira de cima vira a da esquerda. Nomes da serigrafia WeAct, na ordem da sua placa.</figcaption>
+  </figure></div>
+ </div>
+</div></section>
+
+<section id="e4" class="band"><div class="wrap">
+ <div class="head"><span class="tag">E4</span><h2>Potência: fonte, IBT-2 e capacitores</h2><span class="prog" data-p="e4"></span></div>
+ <p class="meta"><b>1 pessoa</b> · ≈ 1 h · depende de: nada · <b>fonte fora da tomada o tempo todo</b></p>
+ <p class="goal">É o caminho da corrente do motor: fonte direto no IBT-2, sem fusível e sem placa de proteção. Os dois capacitores de 4700 µF ficam soldados nos fios, perto do IBT-2, e seguram os picos quando o motor freia. O R1 da medida dos 12 V fica soldado no fio B+, junto deles.</p>
+ <div class="step">
+  <div><ul class="ck">
+   <li><label><input type="checkbox" data-k="e4-1"><span><span class="n">1</span><b>Fonte “colmeia”</b> (bornes L, N, ⏚, V−, V+): se tiver chave seletora 110/220, ponha na tensão da tomada que vão usar; sem chave, confira “100–240 V” na etiqueta. Confira também se ela tem proteção contra curto (“short circuit protection”): sem fusível, é ela que protege os fios.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-2"><span><span class="n">2</span>Cabo de força com a fonte fora da tomada: fio verde (ou verde-amarelo) no ⏚, os outros dois em L e N. Aperte, puxe para conferir e feche a tampa dos bornes.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-3"><span><span class="n">3</span>Só então na tomada: meça V+ e V− sem carga = 12,0 V (trimpot V.ADJ, se precisar). Tire da tomada.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-4"><span><span class="n">4</span><b>Fios 14 AWG</b>: vermelho do V+ ao borne B+ do IBT-2; preto do V− ao borne B−. Um fio por borne, bem apertado.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-5"><span><span class="n">5</span><b>Capacitores</b> (desenho): a 3 a 5 cm dos bornes, tire 8 mm do isolamento dos dois fios sem cortá-los. Enrole a perna longa (+) de cada capacitor no vermelho e a perna curta (faixa “−”) no preto; solde com a ponta grossa. Se tiver um 100 nF (“104”), solde junto, sem polaridade.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-6"><span><span class="n">6</span><b>R1 de 10 kΩ</b> soldado no trecho desencapado do fio vermelho, perna curta. Na outra perna, o fio fino de medida (22–24 AWG) com pino macho na ponta e etiqueta “B+ via R1”; termo-retrátil cobrindo o R1 e a emenda. Esse fio só vai à protoboard na integração (T22).</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-7"><span><span class="n">7</span>Isole as emendas com fita ou termo-retrátil aberto e prenda os capacitores com abraçadeira: a vibração do motor quebra perna de capacitor solto.</span></label></li>
+   <li><label><input type="checkbox" data-k="e4-8"><span><span class="n">8</span><b>Teste</b>, fonte fora da tomada, multímetro em Ω entre o vermelho e o preto: a leitura sobe aos poucos (os capacitores carregando). Se parar em 0 Ω, há curto: não ligue. Entre o fio vermelho e a ponta do fio de medida: ≈ 10 kΩ.</span></label></li>
+  </ul>
+  <div class="warn"><b>Capacitor invertido</b> (faixa “−” no vermelho) esquenta e pode estourar ao ligar a fonte. Confira duas vezes antes do primeiro ligar, e use capacitores de 25 V ou mais.</div>
+  <div class="okbox"><b>Aceite:</b> 12,0 V na saída da fonte; faixas conferidas por uma segunda pessoa; leitura em Ω subindo aos poucos; ≈ 10 kΩ até a ponta do fio de medida.</div></div>
+  <div class="fig-col">
+   <figure class="card"><div class="scroll"><svg id="prot" class="sv" viewBox="0 0 560 380" role="img" aria-label="Fios vermelho e preto da fonte até os bornes B+ e B− do IBT-2, com dois capacitores de 4700 µF e um de 100 nF soldados entre eles a menos de 5 cm dos bornes, e o R1 da medida no fio vermelho"></svg></div>
+   <figcaption>Capacitores e R1 soldados direto nos fios, perto do IBT-2. Faixa “−” sempre no fio preto.</figcaption></figure>
+   <figure class="card" style="margin-top:14px"><div class="scroll"><svg id="psu" class="sv" viewBox="0 0 560 250" role="img" aria-label="Bornes da fonte colmeia: L, N e terra para o cabo de força; V− e V+ para os fios que vão ao IBT-2"></svg></div>
+   <figcaption>Bornes de uma fonte colmeia típica: a ordem varia entre modelos, leia a serigrafia.</figcaption></figure>
+  </div>
+ </div>
+</div></section>
+
+<section id="ibt" class="band"><div class="wrap">
+ <div class="head"><span class="tag">IBT-2</span><h2>Ponte H: onde vai cada terminal</h2></div>
+ <p class="goal">Os 12 terminais do IBT-2: 2 de potência, 2 do motor e os 8 pinos do conector de sinal. Confira a serigrafia da sua placa: a ordem do conector é a dela (1 RPWM … 8 GND).</p>
+ <figure class="card">
+  <div class="scroll"><svg id="ibt2" class="sv" viewBox="20 70 1000 490" role="img" aria-label="IBT-2 visto de cima: B+ e B− ligados aos fios da fonte com os capacitores, M+ e M− ao motor, e cada um dos 8 pinos do conector ligado à sua fileira da protoboard" style="min-width:760px"></svg></div>
+  <div class="ctrl"><button class="b" id="ibPrev" aria-label="Terminal anterior">◀</button><button class="b pri" id="ibPlay">▶ Animar</button><button class="b" id="ibNext" aria-label="Próximo terminal">▶</button></div>
+  <div class="cap" id="ibCap" aria-live="polite"></div>
+ </figure>
+ <div class="scroll" style="margin-top:14px"><table class="stack" id="ibt2tab"><thead><tr><th>Terminal do IBT-2</th><th>Liga em</th><th>Tipo</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="e5" class="band"><div class="wrap">
+ <div class="head"><span class="tag">E5</span><h2>12 V pela primeira vez, sem a Black Pill</h2><span class="prog" data-p="e5"></span></div>
+ <p class="meta"><b>1 pessoa</b> · ≈ 20 min · depende de: P, E4 e o chicote do IBT-2 (E6a)</p>
+ <p class="goal">Ligar os 12 V com a Black Pill fora da protoboard e conferir que só o nó do A4 recebe tensão: um erro aqui não queima nada caro.</p>
+ <div class="step">
+  <div><ul class="ck">
+   <li><label><input type="checkbox" data-k="e5-1"><span><span class="n">1</span>Fonte fora da tomada e cabo USB-C fora. <b>Tire a Black Pill da protoboard</b>: levante as duas pontas aos poucos, alternando (uma chave de fenda fina ajuda), para não entortar pino.</span></label></li>
+   <li><label><input type="checkbox" data-k="e5-2"><span><span class="n">2</span>Ligue o GND do IBT-2 ao trilho − da esquerda (T21): é ele que liga a terra da protoboard ao B−, e sem ele o divisor não tem referência. Ligue o fio de medida no nó do A4 (T22). Os outros fios do IBT-2 (T17 a T20) ainda não. Fonte na tomada. Ponta preta do multímetro no trilho −:<ul>
+    <li>borne B+ do IBT-2 ≈ 12 V</li><li>nó do A4 e fileira do A4 ≈ 2,16 V (calculadora abaixo)</li><li><b>todas as outras fileiras e os trilhos + = 0 V</b>, inclusive as duas fileiras do 5V</li></ul></span></label></li>
+   <li><label><input type="checkbox" data-k="e5-3"><span><span class="n">3</span>Tire da tomada e espere o B+ cair abaixo de 1 V (os 9400 µF demoram alguns segundos). Recoloque a Black Pill nas marcas das fileiras 1 e 20, USB-C para baixo.</span></label></li>
+  </ul>
+  <div class="card"><b>A4 esperado a partir do B+ medido</b>
+   <div class="calc"><label for="vbp">B+ medido (V)<input id="vbp" type="number" step="0.01" value="12.00" inputmode="decimal"></label><div><span class="small muted">A4 = B+ × 2,2 / 12,2</span><br><output id="va4">2,1639 V</output></div></div></div>
+  <div class="okbox"><b>Aceite:</b> ≈ 12 V no B+ e ≈ 2,16 V no A4; nenhuma outra fileira com tensão.</div>
+  <details><summary><b>Se falhar</b></summary><ul><li>A4 errado → R2 fora do trilho −, ou R1 e R2 trocados.</li><li>A4 = 0 → fio de medida fora do nó do A4 ou R1 solto.</li><li>Tensão numa fileira que devia dar 0 V → desligue: algum jumper está uma fileira deslocado.</li></ul></details></div>
+  <div class="fig-col"><figure class="card">
+   <h3 style="margin-top:0">Por que ≈ 2,16 V</h3>
+   <p>O R1 (10 kΩ, no fio B+) e o R2 (2,2 kΩ, do nó ao trilho −) dividem os 12 V: A4 = 12 × 2,2 / (10 + 2,2) = <b>2,1639 V</b>, abaixo dos 3,3 V que o pino aguenta. O firmware multiplica de volta por 5,545 para mostrar o <code>vbus</code>.</p>
+   <p class="small muted">O C1 de 100 nF no A4 só filtra ruído; não muda a conta.</p>
+  </figure></div>
+ </div>
+</div></section>
+
+<section id="e6" class="band"><div class="wrap">
+ <div class="head"><span class="tag">E6</span><h2>Chicotes de sinal</h2><span class="prog" data-p="e6"></span></div>
+<p class="meta"><b>1 pessoa</b> · 45 min (realista 1 h 15) · depende de: P, e do braço no pivô (M10) para medir</p>
+ <p class="goal">Os fios que levam os sinais do braço até a protoboard, sem atrapalhar o movimento, e o chicote curto do IBT-2. Na ponta da protoboard, cada fio termina num pino macho; na do módulo, em fêmea.</p>
+ <div class="step">
+  <div><ul class="ck">
+   <li><label><input type="checkbox" data-k="e6-1"><span><span class="n">1</span>Meça com barbante, braço no pivô, de batente a batente: da protoboard até o MPU6050 (atrás do braço, 48 mm acima do pivô) e até os sensores (frente do braço, embaixo da roda), passando perto do pivô. Some 10 cm.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-2"><span><span class="n">2</span><b>MPU6050:</b> 4 fios trançados (T9 a T12). Na ponta do módulo, 3V3, GND, SCL e SDA na ordem dos 4 primeiros pinos do GY-521 (VCC, GND, SCL, SDA): os fios não se cruzam.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-3"><span><span class="n">3</span><b>Sensores:</b> 4 fios (T13 a T16). Na ponta do braço, 3V3 e GND se dividem em dois; o A15 vai só ao sensor A e o B3 só ao sensor B.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-4"><span><span class="n">4</span><b>IBT-2:</b> 5 fios (T17 a T21). O EN se divide em dois, para R_EN e L_EN. R_IS e L_IS ficam livres.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-6"><span><span class="n">6</span><b>Pontas sem alicate de crimpar:</b> corte jumpers macho-fêmea ao meio; a metade macho vai na ponta da protoboard e a fêmea na do módulo, com solda e termo-retrátil em cada emenda. Na ponta do módulo, cole as capas fêmea lado a lado com uma gota de cola instantânea: vira um bloco que não encaixa deslocado.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-7"><span><span class="n">7</span><b>Etiqueta com o número T</b> nas duas pontas de cada fio (fita crepe dobrada): é o que permite religar tudo certo depois do transporte.</span></label></li>
+   <li><label><input type="checkbox" data-k="e6-8"><span><span class="n">8</span>Os chicotes de sinal descem pelo lado do braço oposto ao do motor (o I2C é sensível ao ruído), com um laço folgado perto do pivô.</span></label></li>
+  </ul>
+  <div class="okbox"><b>Aceite:</b> continuidade de ponta a ponta em cada fio; etiquetas no lugar.</div></div>
+  <div class="fig-col"><figure class="card">
+   <svg id="arm" class="sv" viewBox="0 0 520 440" role="img" aria-label="Braço visto por trás balançando de batente a batente: chicote do motor de um lado, sinais do outro, com laços folgados perto do pivô"></svg>
+   <div class="ctrl"><button class="b" id="armPlay">⏸ Pausar</button></div>
+   <figcaption>Braço visto por trás. O laço perto do pivô é o que deixa o braço ir de −25° a +25° sem esticar fio.</figcaption>
+  </figure></div>
+ </div>
+ <h3>Os chicotes, pino a pino</h3>
+ <div class="grid2" id="harn"></div>
+</div></section>
+
+<section id="integracao" class="band"><div class="wrap">
+ <div class="head"><span class="tag int">I1–I4</span><h2>Integração: bandeja, conferência e primeira energização</h2><span class="prog" data-p="in"></span></div>
+ <p class="meta"><b>2 pessoas</b> · ≈ 3 h 30 no total · depende de: M10, E5 e E6 · <b>óculos</b> sempre que o motor puder girar</p>
+ <div class="step">
+  <div>
+   <h3 style="margin-top:0">I1 · Eletrônica na bandeja</h3>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="i1-1"><span><span class="n">1</span>Distribua antes de prender: IBT-2 numa ponta, com os capacitores nos fios junto dos bornes B+ e B−. A protoboard tem 16,5 × 5,5 cm: se couber na bandeja, cole com a fita do fundo dela, USB-C e SWD virados para fora; se não couber, cole numa tábua fina presa à mesa, logo atrás da bandeja. Nunca solta, pendurada nos fios.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-2"><span><span class="n">2</span>IBT-2 com M3, porca e espaçador: a solda de baixo não encosta na bandeja.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-3"><span><span class="n">3</span>Motor: chicote pelo braço (abraçadeiras), perto do pivô, até M+ (vermelho) e M− (preto) do IBT-2.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-4"><span><span class="n">4</span>Sinais pelo outro lado do braço: T9 a T16. IBT-2: T17 a T21. Medida do B+: T22. Cabo USB-C até o notebook, preso com abraçadeira para um puxão não arrancar a Black Pill da protoboard.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-5"><span><span class="n">5</span>Abraçadeira em cada chicote perto da protoboard: um puxão no fio puxa a abraçadeira, não o jumper. Uma tira de fita por cima das pontas dos jumpers segura contra a vibração do motor.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-6"><span><span class="n">6</span>Incline o braço de batente a batente várias vezes: nenhum fio estica, raspa na roda, trava o braço ou sai do furo.</span></label></li>
+    <li><label><input type="checkbox" data-k="i1-7"><span><span class="n">7</span>Fonte fora da base, ao alcance de quem opera o notebook; de preferência num filtro de linha com chave (é o “desliga tudo”, já que não há fusível).</span></label></li>
+   </ul>
+  </div>
+  <div class="fig-col"><figure class="card"><svg id="tray" class="sv" viewBox="0 0 640 430" role="img" aria-label="Disposição sugerida: protoboard com a Black Pill atrás, na bandeja se couber; na bandeja, IBT-2 com os capacitores nos fios e a passagem dos fios; cabo USB-C até o notebook"></svg><figcaption>Sugestão de disposição, vista de cima (figura 22 do guia, com a protoboard). Meça a sua bandeja antes de decidir onde a protoboard fica.</figcaption></figure></div>
+ </div>
+ <div class="step">
+  <div>
+   <h3 style="margin-top:0">I2 · Conferência antes de ligar</h3>
+   <p class="small muted">Uma pessoa lê, a outra mede e risca. <b>Curto</b> = o multímetro apita ou lê menos de ≈ 10 Ω. Com os módulos ligados, ler algumas centenas de ohms entre 3V3 e GND é normal (LEDs dos módulos).</p>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="i2-1"><span>fonte fora da tomada; cabo USB-C conectado ao notebook só depois da conferência</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-2"><span>sem curto entre o fio vermelho e o preto da fonte (a leitura sobe aos poucos); entre o + da direita e o −; <b>nada ligado nas fileiras do 5V</b></span></label></li>
+    <li><label><input type="checkbox" data-k="i2-3"><span>fonte com proteção contra curto, e o filtro de linha com chave ao alcance</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-4"><span>do fio B+ saem só: borne B+ do IBT-2, capacitores e o R1 da medida</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-5"><span>eletrolíticos com a faixa “−” no fio preto, a no máximo 5 cm dos bornes, presos com abraçadeira</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-6"><span>fonte V− direto no borne B− do IBT-2, bem apertado; a lógica encosta nele só pelo T21</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-8"><span>MPU6050, sensores e VCC do IBT-2 no 3V3 (+ da direita ou fileira do 3V3 da esquerda), nunca no 5V</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-9"><span>IBT-2: EN em R_EN e L_EN; R_IS e L_IS livres</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-11"><span>Black Pill nas marcas das fileiras 1 e 20, USB-C para baixo; trilho + da esquerda vazio, com fita</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-12"><span>cada linha da tabela mestre e da lista das 22 ligações conferida no furo</span></label></li>
+    <li><label><input type="checkbox" data-k="i2-13"><span>motor nos bornes M+ e M−; nenhum fio desencapado perto da roda</span></label></li>
+   </ul>
+  </div>
+  <div class="fig-col"><figure class="card">
+   <h3 style="margin-top:0">LED da placa (PC13)</h3>
+   <svg id="led" class="sv" viewBox="0 0 520 150" role="img" aria-label="LED da Black Pill piscando no padrão do estado escolhido"></svg>
+   <div class="seg" id="ledTabs" role="group" aria-label="Estado do firmware"><button data-l="parado" aria-pressed="true">PARADO</button><button data-l="calibra" aria-pressed="false">CALIBRA</button><button data-l="armado" aria-pressed="false">ARMADO</button><button data-l="equilibra" aria-pressed="false">EQUILIBRA</button><button data-l="manual" aria-pressed="false">MANUAL</button><button data-l="falha" aria-pressed="false">FALHA</button></div>
+   <div class="ctrl" id="falhaSel" hidden><label class="small" for="fN">Falha nº </label><select id="fN" style="font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+   <div class="cap" id="ledCap" aria-live="polite"></div>
+   <figcaption>Tempos aproximados; o que conta é o padrão. Em qualquer falha a roda é freada, e <code>s</code> (ou o botão KEY) volta a PARADO.</figcaption>
+  </figure></div>
+ </div>
+ <div class="step">
+  <div>
+   <h3 style="margin-top:0">I3 · Primeira energização e sensores</h3>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="i3-1"><span><span class="n">1</span>Tire a Black Pill da protoboard, com o cabo USB-C fora. Fonte na tomada: repita as medidas do E5, agora com todos os fios ligados (≈ 2,16 V no nó do A4, o resto 0 V). Tire da tomada e espere o B+ cair abaixo de 1 V.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-2"><span><span class="n">2</span>Recoloque a Black Pill nas marcas, USB-C para baixo. <b>Primeiro o cabo USB-C no notebook, depois a fonte na tomada</b>; notebook na bateria, fora do carregador (para desligar, o contrário). Óculos.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-3"><span><span class="n">3</span>LED: uma piscada curta por segundo. Abra a telemetria e digite <code>diag</code>.</span></label>
+     <pre class="cmd">python tools/telemetry_log.py --porta /dev/ttyACM0</pre></li>
+    <li><label><input type="checkbox" data-k="i3-4"><span><span class="n">4</span><b>Tensão:</b> compare o <code>vbus</code> com o multímetro no B+. Diferença acima de 3 %: corrija <code>VBUS_DIVIDER</code> em <code>firmware/include/board.h</code> (calculadora abaixo), grave e confira de novo.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-5"><span><span class="n">5</span><b>MPU6050 no braço:</b> braço em pé e parado: aceleração em y ≈ +1 g, as outras perto de 0; <code>erros_i2c=0</code>. Se for outro eixo, ajuste <code>IMU_ACC_UP_AXIS</code>, <code>IMU_ACC_SIDE_AXIS</code> e <code>IMU_GYRO_AXIS</code>.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-6"><span><span class="n">6</span>Digite <code>sinais</code> e balance o braço com a mão por 3 s: o giroscópio tem que concordar com o ângulo. Se não, <code>inv giro</code> e depois fixe em <code>board.h</code>.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-7"><span><span class="n">7</span>Encoste o braço em cada batente: <code>theta_graus</code> de ±22° a ±25°.</span></label></li>
+    <li><label><input type="checkbox" data-k="i3-8"><span><span class="n">8</span><b>Encoder:</b> marca de caneta na roda e no braço; uma volta exata com a mão = <b>160 ± 2</b> contagens; volte a roda e a contagem volta ao valor inicial.</span></label></li>
+   </ul>
+   <div class="card"><b>VBUS_DIVIDER novo = 5,545 × V<sub>multímetro</sub> / V<sub>diag</sub></b>
+    <div class="calc"><label for="vm">Multímetro no B+ (V)<input id="vm" type="number" step="0.01" value="12.10" inputmode="decimal"></label><label for="vd">vbus do diag (V)<input id="vd" type="number" step="0.01" value="11.62" inputmode="decimal"></label><div><span class="small muted" id="vdiff"></span><br><output id="vdiv"></output></div></div><p class="small muted" style="margin:0">Valores de exemplo; troque pelos seus.</p></div>
+   <details style="margin-top:10px"><summary><b>Se falhar</b></summary><ul><li>40 ou 80 contagens, ou a contagem vai e volta → sensores fora de quadratura: afrouxe um sensor e deslize-o alguns décimos de milímetro no rasgo.</li><li><code>vbus</code> ≈ 0 → T22 fora do nó do A4 ou R1 solto (do B+ ao nó do A4 tem que dar ≈ 10 kΩ, fonte fora da tomada).</li><li><code>erros_i2c</code> sobe com o braço parado → mau contato no chicote do MPU6050 ou jumper frouxo (T9 a T12).</li></ul></details>
+  </div>
+  <div class="fig-col"><figure class="card">
+   <h3 style="margin-top:0">Por que 160 por volta</h3>
+   <div class="scroll"><svg id="enc" class="sv" viewBox="0 0 560 330" role="img" aria-label="Anel dentado passando pelos sensores A e B, com as ondas em quadratura e o contador"></svg></div>
+   <div class="ctrl"><button class="b pri" id="encTurn">▶ 1 volta</button><button class="b" id="encRev">◀ 1 volta</button><label class="small" for="encSp">Distância A–B </label><select id="encSp" style="font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px"><option value="1.25" selected>1¼ dente (certo, 90°)</option><option value="1.125">1⅛ dente (45°)</option><option value="1">1 dente (0°)</option><option value="1.5">1½ dente (180°)</option></select></div>
+   <div class="cap" id="encCap" aria-live="polite"></div>
+   <figcaption>40 dentes × 4 bordas (subida e descida de A e de B) = 160. Com os sensores a 1¼ dente, B fica ¼ de período atrás de A.</figcaption>
+  </figure></div>
+ </div>
+ <div class="step">
+  <div>
+   <h3 style="margin-top:0">I4 · Motor sem roda</h3>
+   <p class="small muted">Óculos e terminal pronto para mandar <code>s</code>.</p>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="i4-1"><span><span class="n">1</span>Fonte fora da tomada. Tire a roda (4 M3 × 8 por trás do flange; o flange fica no eixo). Segure o braço em pé com um sargento ou a mão.</span></label></li>
+    <li><label><input type="checkbox" data-k="i4-2"><span><span class="n">2</span>Fonte na tomada. <code>m 10</code>: gira devagar. <code>s</code>. <code>m -10</code>: gira ao contrário. <code>s</code>.</span></label></li>
+    <li><label><input type="checkbox" data-k="i4-3"><span><span class="n">3</span><code>m 30</code> por 5 s, depois <code>diag</code>: <code>erros_i2c</code> não pode subir.</span></label></li>
+    <li><label><input type="checkbox" data-k="i4-3b"><span><span class="n">3b</span><b>Teste de ruído e frenagem:</b> <code>m -30</code>, depois <code>m 45</code> e <code>m -45</code>, invertendo direto de um para o outro algumas vezes. A porta USB não pode cair (o terminal continua respondendo a <code>diag</code>) e não pode aparecer a falha 5. Passou: o projeto está validado.</span></label></li>
+    <li><label><input type="checkbox" data-k="i4-4"><span><span class="n">4</span>O ensaio desliga sozinho 15 s depois do primeiro <code>m</code>: normal. Para continuar, <code>s</code> e um novo <code>m</code>.</span></label></li>
+    <li><label><input type="checkbox" data-k="i4-5"><span><span class="n">5</span>Fonte fora da tomada; recoloque a roda com os 4 M3 × 8, em cruz, e gire com a mão: não pode bater.</span></label></li>
+   </ul>
+   <div class="okbox"><b>Aceite:</b> o motor gira nos dois sentidos; <code>erros_i2c</code> parado.</div>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Se o motor não obedecer</h3>
+   <ul>
+    <li><b>Não gira:</b> veja no analisador se o PWM chega no RPWM/LPWM e se o EN (PB10) sobe. Se chegam, o IBT-2 não aceita 3,3 V no VCC: mude o T20 para o furo livre (o de fora) da fileira do 5V da esquerda.</li>
+    <li><b>Não gira e nada chega:</b> T17 a T19 numa fileira errada; confira com a tabela mestre.</li><li><b>Porta USB cai quando o motor gira:</b> notebook na bateria; os 3 capacitores do motor (M5) bem soldados; fios do motor trançados e longe da protoboard; anel de ferrite no cabo USB, se tiver. O controle continua rodando mesmo sem a porta; reabra o terminal.</li><li><b>Falha 5 ao inverter:</b> confira a solda e a polaridade dos capacitores de 4700 µF e se estão a ≤ 5 cm do IBT-2.</li>
+    <li><b>erros_i2c sobe:</b> capacitores do motor (M5), fios do motor trançados e longe do chicote do MPU6050, chicote do I2C mais curto.</li>
+    <li><b>Falha 4:</b> fonte fraca (cai abaixo de 9 V na partida) ou mau contato nos bornes B+ ou B−.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section id="mestre" class="band"><div class="wrap">
+ <div class="head"><h2>Tabela mestre de ligações</h2><span class="prog" data-p="ms"></span></div>
+ <p class="goal">Tudo o que sai da protoboard e dos fios de potência, com o número T de cada fio. É a lista que a segunda pessoa usa no I2: um fio, uma linha, um risco.</p>
+ <div class="scroll"><table class="stack" id="master"><thead><tr><th>✓</th><th>Chicote</th><th>De</th><th>Para</th><th>Fio</th></tr></thead><tbody></tbody></table></div>
+ <p style="margin-top:12px"><button class="b" id="resetAll">Desmarcar tudo nesta página</button> <span class="small muted">As marcações ficam salvas só neste navegador.</span></p>
+</div></section>
+
+<section id="apresentacao" class="band"><div class="wrap">
+ <div class="head"><h2>No dia da apresentação</h2><span class="prog" data-p="ap"></span></div>
+ <div class="grid2" style="margin-top:16px">
+  <div>
+   <h3 style="margin-top:0">Levar</h3>
+   <ul class="ck">
+    <li><label><input type="checkbox" data-k="ap-1"><span>fonte, cabo de força e filtro de linha com chave</span></label></li>
+    <li><label><input type="checkbox" data-k="ap-2"><span>multímetro; óculos; um capacitor 4700 µF reserva</span></label></li>
+    <li><label><input type="checkbox" data-k="ap-3"><span>cabo USB-C de dados e um reserva</span></label></li>
+    <li><label><input type="checkbox" data-k="ap-4"><span>notebook com .venv e firmware gravado; <code>telemetry_log.py</code> testado antes de sair</span></label></li>
+    <li><label><input type="checkbox" data-k="ap-5"><span>jumpers e fios reserva, abraçadeiras, fita, chave Allen M3, 2 sargentos; esta página aberta no celular, na lista das 27 ligações</span></label></li>
+   </ul>
+   <h3>Ligar, parar e desligar</h3>
+   <ol>
+    <li>No local: base presa na mesa, proteção de policarbonato no lugar, cada jumper conferido pela etiqueta T (o transporte solta jumper).</li>
+    <li>Conferência rápida: Black Pill nas marcas das fileiras 1 e 20; nada nas fileiras do 5V; capacitores firmes.</li>
+    <li>USB-C no notebook → LED com uma piscada por segundo → telemetria e <code>diag</code> → óculos, ninguém no plano da roda → fonte na tomada.</li>
+    <li>Parar: <code>s</code> ou o botão KEY. Emergência: a chave do filtro de linha.</li>
+    <li>Desligar: <code>s</code> → roda parada → fonte fora da tomada → espere 10 s → USB-C.</li>
+   </ol>
+  </div>
+  <div>
+   <h3 style="margin-top:0">A parte elétrica em um minuto</h3>
+   <ol>
+    <li>Potência e lógica são separadas: os 12 V vão da fonte direto à ponte H IBT-2, que aciona o motor 775 nos dois sentidos com PWM de 20 kHz; a lógica vive do USB do notebook.</li>
+    <li>Colados nos bornes do IBT-2 ficam 2 × 4700 µF, que seguram os picos quando o motor freia e devolve energia.</li>
+    <li>O notebook dá 5 V à Black Pill pelo USB-C, e o regulador dela dá 3,3 V para toda a lógica: MPU6050, encoder e entradas do IBT-2. O mesmo cabo leva a telemetria.</li>
+    <li>Todas as terras se encontram num ponto só, em estrela, para a corrente do motor não andar pela terra dos sensores.</li>
+    <li>A Black Pill lê o ângulo (MPU6050 por I2C a 400 kHz), a roda (encoder óptico em quadratura, 160 contagens por volta) e a tensão do barramento (divisor de 10 k e 2,2 k no PA4).</li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<section id="problemas" class="band"><div class="wrap">
+ <div class="head"><h2>Quando algo não funciona</h2></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead><tbody id="probs"></tbody></table></div>
+ <section id="resumo" class="band"><div class="wrap">
+ <div class="head"><h2>Resumo das ligações</h2></div>
+ <p class="goal">Tudo o que vai ser ligado, numa lista só. Fileiras contadas a partir do USB-C; “esquerda” e “direita” com o USB-C para baixo.</p>
+ <h3>Fora da protoboard</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>De</th><th>Até</th><th>Como</th></tr></thead><tbody>
+  <tr><td>tomada</td><td>fonte: L, N e ⏚</td><td>cabo de força, verde no ⏚</td></tr>
+  <tr><td>fonte V+</td><td>borne B+ do IBT-2</td><td>14 AWG vermelho, direto</td></tr>
+  <tr><td>fonte V−</td><td>borne B− do IBT-2</td><td>14 AWG preto, direto</td></tr>
+  <tr><td>2 × 4700 µF (+ 100 nF)</td><td>entre os fios B+ e B−, a ≤ 5 cm dos bornes</td><td>perna longa no vermelho; faixa “−” no preto</td></tr>
+  <tr><td>R1 10 kΩ</td><td>fio B+, junto dos capacitores</td><td>na outra perna, o fio de medida (T22)</td></tr>
+  <tr><td>motor + / motor −</td><td>IBT-2 M+ / M−</td><td>14 AWG trançado; 3 × 100 nF no motor (M5)</td></tr>
+  <tr><td>Black Pill USB-C</td><td>notebook</td><td>energia e telemetria</td></tr>
+ </tbody></table></div>
+ <h3>Na protoboard (22 ligações)</h3>
+ <div class="scroll"><table class="wl"><thead><tr><th>Nº</th><th>De</th><th>Até</th></tr></thead><tbody><tr class="grp"><td colspan="3"><b>Alimentação da protoboard</b></td></tr><tr><td><b>T1</b></td><td>fileira do G (esquerda)</td><td>trilho − da esquerda</td></tr><tr><td><b>T2</b></td><td>fileira do G (direita)</td><td>trilho − da direita</td></tr><tr><td><b>T3</b></td><td>fileira do 3V3 (direita)</td><td>trilho + da direita (3V3)</td></tr><tr><td><b>T4</b></td><td>trilho − da esquerda</td><td>trilho − da direita</td></tr><tr class="grp"><td colspan="3"><b>Componentes na protoboard</b></td></tr><tr><td><b>T5</b></td><td>R3 10 kΩ: fileira do B10 (esquerda)</td><td>trilho − da esquerda</td></tr><tr><td><b>T6</b></td><td>C1 100 nF: fileira do A4 (esquerda)</td><td>trilho − da esquerda</td></tr><tr><td><b>T7</b></td><td>jumper: fileira do A4 (esquerda)</td><td>nó do A4 (fileira 23 da esquerda)</td></tr><tr><td><b>T8</b></td><td>R2 2,2 kΩ: nó do A4 (fileira 23 da esquerda)</td><td>trilho − da esquerda</td></tr><tr class="grp"><td colspan="3"><b>Braço: MPU6050 e sensores</b></td></tr><tr><td><b>T9</b></td><td>MPU6050 VCC</td><td>trilho + da direita (3V3)</td></tr><tr><td><b>T10</b></td><td>MPU6050 GND</td><td>trilho − da direita</td></tr><tr><td><b>T11</b></td><td>MPU6050 SCL</td><td>fileira do B6 (direita)</td></tr><tr><td><b>T12</b></td><td>MPU6050 SDA</td><td>fileira do B7 (direita)</td></tr><tr><td><b>T13</b></td><td>VCC dos sensores A e B</td><td>trilho + da direita (3V3)</td></tr><tr><td><b>T14</b></td><td>GND dos sensores A e B</td><td>trilho − da direita</td></tr><tr><td><b>T15</b></td><td>D0 do sensor A</td><td>fileira do A15 (direita)</td></tr><tr><td><b>T16</b></td><td>D0 do sensor B</td><td>fileira do B3 (direita)</td></tr><tr class="grp"><td colspan="3"><b>IBT-2 (sinais)</b></td></tr><tr><td><b>T17</b></td><td>IBT-2 RPWM</td><td>fileira do B0 (esquerda)</td></tr><tr><td><b>T18</b></td><td>IBT-2 LPWM</td><td>fileira do B1 (esquerda)</td></tr><tr><td><b>T19</b></td><td>IBT-2 R_EN e L_EN</td><td>fileira do B10 (esquerda)</td></tr><tr><td><b>T20</b></td><td>IBT-2 VCC</td><td>fileira do 3V3 (esquerda)</td></tr><tr><td><b>T21</b></td><td>IBT-2 GND</td><td>trilho − da esquerda</td></tr><tr class="grp"><td colspan="3"><b>Medida dos 12 V</b></td></tr><tr><td><b>T22</b></td><td>fio de medida do B+ (vem do R1)</td><td>nó do A4 (fileira 23 da esquerda)</td></tr></tbody></table></div>
+ <h3>Mapa de terminais, componente por componente</h3>
+ <p class="small muted">Cada terminal de cada peça e onde ele liga. O IBT-2 tem desenho animado na seção IBT-2; o MPU6050 e os sensores, no E1 e no E6; a Black Pill, na seção P.</p>
+ <div class="grid2">
+ <div class="scroll"><table class="stack"><thead><tr><th>Fonte 12 V</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>L</b> e <b>N</b></td><td>cabo de força (os dois fios que não são verdes)</td></tr><tr><td><b>⏚</b></td><td>fio verde (ou verde-amarelo) do cabo de força</td></tr>
+  <tr><td><b>V+</b></td><td>fio vermelho 14 AWG → borne B+ do IBT-2</td></tr><tr><td><b>V−</b></td><td>fio preto 14 AWG → borne B− do IBT-2</td></tr>
+  <tr><td>outros V+ / V−</td><td>sem ligar</td></tr></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Motor 775</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>+</b> (marca vermelha)</td><td>IBT-2 M+ (fio vermelho 14 AWG)</td></tr><tr><td><b>−</b></td><td>IBT-2 M− (fio preto 14 AWG)</td></tr>
+  <tr><td>3 × 100 nF</td><td>+ à carcaça, − à carcaça, + a − (M5)</td></tr></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>IBT-2</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>B+</b> / <b>B−</b></td><td>V+ / V− da fonte (com os capacitores nos fios)</td></tr><tr><td><b>M+</b> / <b>M−</b></td><td>motor + / −</td></tr>
+  <tr><td>1 RPWM · 2 LPWM</td><td>T17 fileira do B0 · T18 fileira do B1</td></tr><tr><td>3 R_EN · 4 L_EN</td><td>os dois no T19, fileira do B10</td></tr>
+  <tr><td>5 R_IS · 6 L_IS</td><td>sem ligar</td></tr><tr><td>7 VCC · 8 GND</td><td>T20 fileira do 3V3 (esq.) · T21 trilho − da esquerda</td></tr></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>MPU6050 (GY-521)</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>VCC</b> · <b>GND</b></td><td>T9 trilho + da direita · T10 trilho − da direita</td></tr><tr><td><b>SCL</b> · <b>SDA</b></td><td>T11 fileira do B6 · T12 fileira do B7</td></tr>
+  <tr><td>XDA · XCL · AD0 · INT</td><td>sem ligar</td></tr></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Sensores ópticos A e B</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>VCC</b> (A e B)</td><td>T13 trilho + da direita (fio dividido na ponta)</td></tr><tr><td><b>GND</b> (A e B)</td><td>T14 trilho − da direita (fio dividido na ponta)</td></tr>
+  <tr><td><b>D0</b> do A · <b>D0</b> do B</td><td>T15 fileira do A15 · T16 fileira do B3</td></tr><tr><td>A0 (A e B)</td><td>sem ligar</td></tr></tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Black Pill</th><th>Liga em</th></tr></thead><tbody>
+  <tr><td><b>USB-C</b></td><td>notebook</td></tr><tr><td><b>G</b> (esq. e dir.) · <b>3V3</b> (dir.)</td><td>T1, T2 trilhos − · T3 trilho + da direita</td></tr>
+  <tr><td><b>3V3</b> (esq.)</td><td>T20 VCC do IBT-2</td></tr><tr><td><b>B0 · B1 · B10</b></td><td>RPWM · LPWM · EN do IBT-2 (B10 também tem o R3 de 10 kΩ ao −)</td></tr>
+  <tr><td><b>A4</b></td><td>C1 100 nF ao − e jumper ao nó do A4 (R2 2,2 kΩ e fio do R1)</td></tr><tr><td><b>B6 · B7 · A15 · B3</b></td><td>SCL · SDA do MPU6050 · D0 do sensor A · D0 do sensor B</td></tr>
+  <tr><td>5V (os dois) · B2 · SWD · todos os outros</td><td>sem ligar</td></tr></tbody></table></div>
+ </div>
+
+ <h3>Sem ligar</h3>
+ <p>Fileiras do 5V (as duas) · B2 · trilho + da esquerda (com fita) · IBT-2 R_IS e L_IS · MPU6050 XDA, XCL, AD0, INT · A0 dos sensores · conector SWD (4 pinos da ponta de cima).</p>
+</div></section>
+
+<footer style="margin-top:28px"><p>Baseado no “Guia de montagem física — pêndulo invertido com roda de reação” (nov/2026), tarefas M5, E1–E6, I1–I4 e apêndices A a C, com as mudanças decididas pelo grupo: protoboard no lugar da placa perfurada, Black Pill alimentada e lida pelo USB-C do notebook (firmware com telemetria USB), fonte direto no IBT-2 com os capacitores nos fios, sem buck, fusível, TVS e adaptador serial. A pinagem segue a placa de vocês: a figura 16 do guia mostra a fileira P1 invertida.</p></footer>
+</div></section>
+<script>
+{
+const PB = {"P1":["5V","G","3V3","B10","B2","B1","B0","A7","A6","A5","A4","A3","A2","A1","A0","R","C15","C14","C13","VB"],"P2":["B12","B13","B14","B15","A8","A9","A10","A11","A12","A15","B3","B4","B5","B6","B7","B8","B9","5V","G","3V3"],"noA4":23,"net":{"T1":"GND","T2":"GND","T3":"3V3","T4":"GND","T5":"PB10","T6":"A4","T7":"A4","T8":"A4","T9":"3V3","T10":"GND","T11":"PB6","T12":"PB7","T13":"3V3","T14":"GND","T15":"PA15","T16":"PB3","T17":"PB0","T18":"PB1","T19":"PB10","T20":"3V3","T21":"GND","T22":"A4"},"conn":[{"id":"T1","g":"alim","a":["L",2],"ha":"o1","b":"LRm","hb":2,"d":"G da esquerda ao trilho − da esquerda"},{"id":"T2","g":"alim","a":["R",19],"ha":"o1","b":"RRm","hb":19,"d":"G da direita ao trilho − da direita"},{"id":"T3","g":"alim","a":["R",20],"ha":"o1","b":"RRp","hb":20,"d":"3V3 da direita ao trilho + da direita: esse trilho vira o 3V3"},{"id":"T4","g":"alim","a":"LRm","ha":27,"b":"RRm","hb":27,"d":"liga os dois trilhos −, passando por cima da ponta do SWD"},{"id":"T5","g":"comp","a":["L",4],"ha":"o1","b":"LRm","hb":4,"d":"R3 10 kΩ (pull-down do EN): fileira do B10 ao trilho −"},{"id":"T6","g":"comp","a":["L",11],"ha":"o1","b":"LRm","hb":11,"d":"C1 100 nF: fileira do A4 ao trilho −, junto ao pino"},{"id":"T7","g":"comp","a":["L",11],"ha":"o2","b":["L",23],"hb":"o2","d":"jumper: fileira do A4 ao nó do A4 (3 fileiras acima do VB)"},{"id":"T8","g":"comp","a":["L",23],"ha":"o1","b":"LRm","hb":23,"d":"R2 2,2 kΩ: nó do A4 ao trilho −"},{"id":"T9","g":"braco","a":"MPU.VCC","ha":null,"b":"RRp","hb":17,"d":"VCC do MPU6050 ao trilho + (3V3)"},{"id":"T10","g":"braco","a":"MPU.GND","ha":null,"b":"RRm","hb":16,"d":"GND do MPU6050 ao trilho −"},{"id":"T11","g":"braco","a":"MPU.SCL","ha":null,"b":["R",14],"hb":"o2","d":"SCL do MPU6050 à fileira do B6"},{"id":"T12","g":"braco","a":"MPU.SDA","ha":null,"b":["R",15],"hb":"o2","d":"SDA do MPU6050 à fileira do B7"},{"id":"T13","g":"braco","a":"SENS.VCC","ha":null,"b":"RRp","hb":7,"d":"3V3 dos sensores (A e B) ao trilho +"},{"id":"T14","g":"braco","a":"SENS.GND","ha":null,"b":"RRm","hb":6,"d":"GND dos sensores (A e B) ao trilho −"},{"id":"T15","g":"braco","a":"SA.D0","ha":null,"b":["R",10],"hb":"o2","d":"D0 do sensor A à fileira do A15"},{"id":"T16","g":"braco","a":"SB.D0","ha":null,"b":["R",11],"hb":"o2","d":"D0 do sensor B à fileira do B3"},{"id":"T17","g":"ibt","a":"IBT.RPWM","ha":null,"b":["L",7],"hb":"o2","d":"RPWM do IBT-2 à fileira do B0"},{"id":"T18","g":"ibt","a":"IBT.LPWM","ha":null,"b":["L",6],"hb":"o2","d":"LPWM do IBT-2 à fileira do B1"},{"id":"T19","g":"ibt","a":"IBT.EN","ha":null,"b":["L",4],"hb":"o2","d":"EN (R_EN e L_EN juntos) à fileira do B10"},{"id":"T20","g":"ibt","a":"IBT.VCC","ha":null,"b":["L",3],"hb":"o2","d":"VCC do IBT-2 à fileira do 3V3 da esquerda"},{"id":"T21","g":"ibt","a":"IBT.GND","ha":null,"b":"LRm","hb":8,"d":"GND do IBT-2 ao trilho −"},{"id":"T22","g":"medida","a":"SENSE","ha":null,"b":["L",23],"hb":"o3","d":"medida do B+ (R1 10 kΩ soldado na outra ponta) ao nó do A4"}]};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NETV={'3V3':'--n3v3',GND:'--ngnd','5V':'--n5v','B+':'--nbp',A4:'--na4',PA2:'--npa2',PA3:'--npa3',PB0:'--npb0',PB1:'--npb1',PB10:'--npb10',PA15:'--npa15',PB3:'--npb3',PB6:'--npb6',PB7:'--npb7'};
+const NETNAME={'3V3':'3V3','GND':'GND','5V':'5 V','B+':'B+ (12 V)',A4:'A4 (divisor)',PA2:'PA2 (TX)',PA3:'PA3 (RX)',PB0:'PB0 (RPWM)',PB1:'PB1 (LPWM)',PB10:'PB10 (EN)',PA15:'PA15 (encoder A)',PB3:'PB3 (encoder B)',PB6:'PB6 (SCL)',PB7:'PB7 (SDA)'};
+const C=n=>NETV[n]?`var(${NETV[n]})`:(n||'var(--mut)');
+const dec=(v,d=4)=>v.toFixed(d).replace('.',',');
+const T=(x,y,s,a='')=>`<text x="${x}" y="${y}"${/fill=/.test(a)?'':' fill="currentColor"'}${/font-size=/.test(a)?'':' font-size="14"'} ${a}>${s}</text>`;
+const fmtMin=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60):''}`:`${m} min`;
+
+/* ---------- checklists ---------- */
+const KEY='pendulo-eletrica-v2';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+function progress(){for(const p of $$('[data-p]')){const s=p.closest('section');const cs=$$('input[type=checkbox][data-k]',s);const n=cs.filter(c=>c.checked).length;p.textContent=`${n} de ${cs.length} feitos`}}
+function bindChecks(){for(const c of $$('input[type=checkbox][data-k]')){if(c.dataset.b)continue;c.dataset.b='1';c.checked=!!saved[c.dataset.k];c.addEventListener('change',()=>{if(c.checked)saved[c.dataset.k]=1;else delete saved[c.dataset.k];save();progress()})}progress()}
+
+/* ---------- copiar comandos ---------- */
+for(const pre of $$('pre.cmd')){
+ const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copiar';
+ b.addEventListener('click',async()=>{
+  const txt=[...pre.childNodes].filter(n=>!(n.nodeType===1&&(n.classList.contains('c')||n.classList.contains('copy')))).map(n=>n.textContent).join('').replace(/[ \t]+$/gm,'').trim();
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}
+  setTimeout(()=>b.textContent='Copiar',1600)});
+ pre.appendChild(b);
+}
+
+/* ---------- tempo ---------- */
+const LANES=[['Pessoa A',[['P',0,35],['E1',35,125],['E6a',125,145],['E5',145,165],['ajuda na mecânica',165,300,'m']]],['Pessoa B',[['M5',0,50,'m'],['E4',50,110],['bandeja',110,135,'i'],['espera M10',135,300,'w'],['E6b',300,340]]],['Juntos',[['I1',340,365,'i'],['I2',365,390,'i'],['I3',390,450,'i'],['I4',450,495,'i']]]];
+const TOT=500;
+$('#gantt').innerHTML=LANES.map(([n,segs])=>`<div class="lane"><span>${n}</span><div class="track">${segs.map(([l,a,b,k])=>`<div class="seg-g ${k||''}" style="left:${a/TOT*100}%;width:${(b-a)/TOT*100}%" title="${l}: ${fmtMin(b-a)}">${l}</div>`).join('')}</div></div>`).join('');
+$('#ticks').innerHTML=[0,1,2,3,4,5,6,7,8].map(h=>`<i style="left:${h*60/TOT*100}%">${h} h</i>`).join('');
+const TT=[['M5','capacitores e chicote do motor',40,50,'—'],['P','protoboard: trilhos, R2, R3, C1 e o nó do A4',null,35,'barras soldadas'],['E1','Black Pill: gravar o firmware com USB e testar os módulos',60,90,'P'],['E4','fios de 12 V com os capacitores e o R1',null,60,'—'],['E5','12 V sem a Black Pill (medir o divisor)',null,20,'P, E4, E6a'],['E6','chicotes de sinal',45,60,'P; M10 para medir'],['I1','eletrônica na bandeja',60,50,'M10, E5, E6'],['I2','conferência antes de ligar',20,25,'I1'],['I3','primeira energização e sensores',45,60,'I2'],['I4','motor sem roda',40,45,'I3']];
+const sr=TT.reduce((a,r)=>a+r[3],0);
+$('#ttab tbody').innerHTML=TT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]==null?'—':fmtMin(r[2])}</td><td class="num">${fmtMin(r[3])}</td><td>${r[4]}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td>uma pessoa, em sequência</td><td class="num">—</td><td class="num"><b>${fmtMin(sr)}</b></td><td></td></tr>`;
+
+/* ---------- visão geral ---------- */
+const CAPS={
+ motor:'<b>Corrente do motor.</b> Sai do V+ da fonte e vai direto, por fio 14 AWG, ao borne B+ do IBT-2, que a manda ao motor num sentido ou no outro, e volta pelo B− até o V− da fonte. Perto do IBT-2, os capacitores ligados entre os fios B+ e B− seguram os picos quando o motor freia. Não há fusível: a proteção contra curto é a da própria fonte.',
+ logic:'<b>Lógica.</b> O notebook alimenta a Black Pill pelo cabo USB-C (5 V). O regulador da Black Pill gera 3,3 V, e é desse 3V3 que saem o MPU6050, os sensores ópticos e o VCC (lógica) do IBT-2. Nada externo liga no pino 5V.',
+ sig:'<b>Sinais.</b> PB0 e PB1 mandam o PWM de 20 kHz (RPWM, LPWM) e PB10 liga a ponte (EN, dividido em R_EN e L_EN). O MPU6050 fala por I2C (PB6, PB7), os sensores entram no TIM2 em modo encoder (PA15, PB3), o PA4 lê o B+ pelo divisor (o R1 fica soldado na ponta do B+), e o PC fala pelo mesmo cabo USB-C (telemetria); o firmware é gravado pelo ST-Link, no conector SWD.',
+ gnd:'<b>Terra.</b> A corrente grande do motor vai e volta só pelos fios grossos da fonte ao IBT-2. A lógica encosta nessa terra por um fio só, o GND do IBT-2 (T21) no trilho −. Por isso o fio grosso B− nunca pode soltar com a fonte ligada: a corrente do motor tentaria voltar pela lógica e pelo notebook.',
+ all:'<b>Tudo junto.</b> Vermelho-escuro: 12 V (B+). Vermelho: 5 V. Rosa: 3,3 V. Preto: GND. As outras cores são sinais, nas mesmas cores dos outros desenhos da página.'};
+function sysDraw(){
+ const WS=[];const w=(d,c,wd,g,flow=true)=>WS.push({d,c,wd,g,flow});
+ let o=`<defs><pattern id="gBB" width="9.6" height="9.6" patternUnits="userSpaceOnUse"><rect x="3.6" y="3.6" width="2.4" height="2.4" fill="#a9aea5"/></pattern><linearGradient id="gAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#b9bec6"/></linearGradient><linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e5e9"/><stop offset=".55" stop-color="#9aa0a8"/><stop offset="1" stop-color="#c9cdd2"/></linearGradient><pattern id="gPerf" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#8d939b"/></pattern><pattern id="gHoles" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.4" fill="rgba(0,0,0,.22)"/></pattern></defs>`;
+ // tomada e fonte
+ o+=`<rect x="12" y="100" width="44" height="52" rx="9" fill="var(--panel2)" stroke="var(--mut)"/><circle cx="27" cy="120" r="3.5" fill="var(--mut)"/><circle cx="41" cy="120" r="3.5" fill="var(--mut)"/><circle cx="34" cy="136" r="3.5" fill="var(--mut)"/>`+T(34,170,'tomada','text-anchor="middle" font-size="13"');
+ w('M56,126 L75,126','var(--metal2)',5,['ac'],false);
+ o+=`<rect x="75" y="55" width="160" height="150" rx="8" fill="url(#gAlu)" stroke="#80868f"/><rect x="85" y="64" width="140" height="40" rx="3" fill="url(#gPerf)"/><rect x="85" y="118" width="122" height="50" rx="5" fill="#fff" opacity=".92"/>`+T(93,139,'Fonte 12 V','font-weight="700" font-size="16" fill="#15171c"')+T(93,159,'≥ 10 A, chaveada','font-size="13" fill="#15171c"')+`<rect x="222" y="85" width="18" height="20" rx="2" fill="#2b2f36"/><rect x="222" y="165" width="18" height="20" rx="2" fill="#2b2f36"/>`+T(244,116,'V+','font-size="13" font-weight="700"')+T(246,164,'V−','font-size="13" font-weight="700"');
+
+ w('M240,95 L366,95','var(--nbp)',6,['motor']);
+ // capacitores nos fios, perto do IBT-2
+ o+=T(452,58,'capacitores nos fios','text-anchor="middle" font-size="13" font-weight="600"')+T(452,74,'(≤ 5 cm do IBT-2)','text-anchor="middle" font-size="12" fill="var(--mut)"');
+ for(const cx of [430,474])o+=`<line x1="${cx}" y1="95" x2="${cx}" y2="195" stroke="#6b7079" stroke-width="2"/><circle cx="${cx}" cy="145" r="17" fill="#22304a" stroke="#0e1522"/><path d="M${cx-15},153 A17,17 0 0 0 ${cx+15},153 Z" fill="#cfd6df"/>`+T(cx,161,'−','text-anchor="middle" font-size="12" fill="#22304a" font-weight="700"');
+ o+=`<line x1="392" y1="95" x2="392" y2="195" stroke="#6b7079" stroke-width="2"/><ellipse cx="392" cy="145" rx="8" ry="10" fill="#d4862f" stroke="#9c5f1b"/>`+T(392,224,'B− (estrela)','text-anchor="middle" font-size="12" font-weight="700"');
+ o+=`<g class="star"><circle class="p" cx="520" cy="195" r="14" fill="none" stroke="var(--or)" stroke-width="3"/></g>`;
+ w('M366,95 L520,95','var(--nbp)',6,['motor']);w('M520,195 L366,195','var(--ngnd)',6,['motor','gnd']);
+ w('M366,195 L300,195 L300,175 L240,175','var(--ngnd)',6,['motor','gnd']);
+ // IBT-2
+ o+=`<rect x="560" y="45" width="170" height="190" rx="6" fill="var(--ibt)"/><rect x="592" y="62" width="106" height="112" rx="4" fill="#3a3f47"/>`;
+ for(let i=0;i<12;i++)o+=`<line x1="${598+i*9}" y1="66" x2="${598+i*9}" y2="170" stroke="#5a616b" stroke-width="3"/>`;
+ o+=T(645,214,'IBT-2 (BTS7960)','text-anchor="middle" font-weight="700" font-size="14" fill="#fff"');
+ o+=`<rect x="554" y="85" width="14" height="20" rx="2" fill="#2f9e44"/><rect x="554" y="185" width="14" height="20" rx="2" fill="#2f9e44"/><rect x="722" y="95" width="14" height="20" rx="2" fill="#2f9e44"/><rect x="722" y="165" width="14" height="20" rx="2" fill="#2f9e44"/>`+T(572,100,'B+','font-size="12" fill="#fff" font-weight="700"')+T(572,200,'B−','font-size="12" fill="#fff" font-weight="700"')+T(717,110,'M+','text-anchor="end" font-size="12" fill="#fff" font-weight="700"')+T(717,180,'M−','text-anchor="end" font-size="12" fill="#fff" font-weight="700"');
+ o+=`<rect x="582" y="225" width="120" height="10" fill="#1b1b1f"/>`;for(let i=0;i<8;i++)o+=`<rect x="${588+15*i}" y="235" width="4" height="9" fill="#d4a017"/>`;
+ o+=T(650,258,'×','text-anchor="middle" font-size="13" fill="var(--mut)"')+T(665,258,'×','text-anchor="middle" font-size="13" fill="var(--mut)"');
+ w('M520,95 L554,95','var(--nbp)',6,['motor']);w('M554,195 L520,195','var(--ngnd)',6,['motor','gnd']);
+ // motor
+ o+=`<rect x="800" y="75" width="132" height="130" rx="16" fill="url(#gSteel)" stroke="#6f757d"/><rect x="790" y="88" width="16" height="104" rx="5" fill="#9aa0a8" stroke="#6f757d"/><rect x="932" y="133" width="30" height="14" fill="#8a9098"/><ellipse cx="982" cy="140" rx="13" ry="84" fill="#f08c2e" stroke="#b8661c" stroke-width="2"/><rect x="780" y="99" width="12" height="12" fill="#c9a227"/><circle cx="786" cy="91" r="3.5" fill="#e03131"/><rect x="780" y="169" width="12" height="12" fill="#c9a227"/>`+T(866,226,'motor 775','text-anchor="middle" font-weight="700"')+T(982,244,'roda','text-anchor="middle" font-size="13"');
+ w('M736,105 L780,105','var(--nbp)',6,['motor']);w('M780,175 L736,175','var(--ngnd)',6,['motor','gnd']);
+ // medida do B+ (R1 no fio)
+
+ w('M506,95 L506,246','var(--nbp)',2.5,['sig']);
+
+ w('M506,246 L514,246','var(--nbp)',2.5,['sig']);w('M528,246 L540,246 L540,300','var(--na4)',2.5,['sig']);o+=`<rect x="513" y="241" width="16" height="10" rx="4" fill="#e8d3a8" stroke="#b89c6a"/>`+T(521,266,'R1','text-anchor="middle" font-size="11" font-weight="700"');
+ // protoboard
+ o+=`<rect x="520" y="300" width="270" height="205" rx="6" fill="#eceee9" stroke="#c9ccc4"/><rect x="520" y="300" width="270" height="205" rx="6" fill="url(#gBB)"/><line x1="528" y1="314" x2="782" y2="314" stroke="#ef4444" stroke-width="1.5"/><line x1="528" y1="491" x2="782" y2="491" stroke="#3b82f6" stroke-width="1.5"/>`+T(528,470,'protoboard','font-size="12" font-weight="600" fill="#15171c"');
+ o+=`<rect x="562" y="372" width="198" height="60" rx="4" fill="#17181c" stroke="#4a4f58" stroke-width="1.5"/><rect x="550" y="392" width="14" height="20" rx="3" fill="#c3c8cf"/><rect x="640" y="388" width="26" height="26" fill="#3a3d45"/>`+T(653,405,'F411','text-anchor="middle" font-size="9" fill="#fff"')+T(708,424,'Black Pill','text-anchor="middle" font-size="13" fill="#fff" font-weight="600"');
+ for(let i=0;i<20;i++)o+=`<circle cx="${571+i*9.6}" cy="377" r="1.8" fill="#d4a017"/><circle cx="${571+i*9.6}" cy="427" r="1.8" fill="#d4a017"/>`;
+ for(let i=0;i<4;i++)o+=`<rect x="762" y="${386+i*10}" width="6" height="6" fill="#d4a017"/>`;
+
+
+ // IBT-2 sinais
+ w('M615,300 L615,272 L590,272 L590,244','var(--npb0)',2.5,['sig']);
+ w('M630,300 L630,266 L605,266 L605,244','var(--npb1)',2.5,['sig']);
+ w('M645,300 L645,260 L620,260 L620,244','var(--npb10)',2.5,['sig']);
+ w('M635,260 L635,244','var(--npb10)',2.5,['sig']);
+ w('M660,300 L660,266 L680,266 L680,244','var(--n3v3)',2.5,['logic']);
+ w('M695,244 L695,272 L675,272 L675,300','var(--ngnd)',2.5,['gnd','logic'],false);
+ // braco: MPU e sensores
+ o+=`<rect x="836" y="286" width="196" height="236" rx="10" fill="none" stroke="var(--mut)" stroke-dasharray="5 5"/>`+T(1026,280,'no braço','text-anchor="end" font-size="13"');
+ o+=`<rect x="850" y="300" width="100" height="92" rx="5" fill="#2156c9"/><rect x="890" y="322" width="26" height="26" fill="#111"/>`+T(900,378,'MPU6050','text-anchor="middle" font-size="12" fill="#fff" font-weight="600"');
+ for(let i=0;i<8;i++)o+=`<rect x="846" y="${309+i*9}" width="6" height="5" fill="#d4a017"/>`;
+ for(const [y,lab] of [[410,'sensor A'],[466,'sensor B']])o+=`<rect x="850" y="${y}" width="90" height="46" rx="4" fill="#1f6f4a"/><rect x="908" y="${y+6}" width="10" height="34" fill="#111"/><rect x="926" y="${y+6}" width="10" height="34" fill="#111"/>${T(856,y+28,lab,'font-size="11" fill="#fff"')}`+[0,1,2,3].map(i=>`<rect x="846" y="${y+5+9*i}" width="6" height="5" fill="#d4a017"/>`).join('');
+ w('M792,320 L849,311.5','var(--n3v3)',2.5,['logic']);w('M849,320.5 L792,332','var(--ngnd)',2.5,['gnd','logic'],false);
+ w('M792,344 L849,329.5','var(--npb6)',2.5,['sig']);w('M792,356 L849,338.5','var(--npb7)',2.5,['sig']);
+ w('M792,420 L812,420 L812,417.5 L849,417.5','var(--n3v3)',2.5,['logic']);w('M792,420 L812,420 L812,473.5 L849,473.5','var(--n3v3)',2.5,['logic']);
+ w('M849,426.5 L822,426.5 L822,432 L792,432','var(--ngnd)',2.5,['gnd','logic'],false);w('M849,482.5 L822,482.5 L822,432 L792,432','var(--ngnd)',2.5,['gnd','logic'],false);
+ w('M849,435.5 L832,435.5 L832,444 L792,444','var(--npa15)',2.5,['sig']);w('M849,491.5 L840,491.5 L840,456 L792,456','var(--npb3)',2.5,['sig']);
+
+
+
+ // PC
+ o+=`<rect x="62" y="452" width="168" height="104" rx="6" fill="#1d2129" stroke="#3b414d"/><rect x="70" y="460" width="152" height="88" rx="3" fill="#0b0d11"/>`+T(78,480,'&gt; diag','font-size="12" fill="#9be7a8" font-family="IBM Plex Mono,monospace"')+T(78,498,'cristal 25 MHz','font-size="12" fill="#9be7a8" font-family="IBM Plex Mono,monospace"')+T(78,516,'erros_i2c=0','font-size="12" fill="#9be7a8" font-family="IBM Plex Mono,monospace"')+`<path d="M44,556 L248,556 L236,572 L56,572 Z" fill="#3b414d"/>`+T(146,594,'PC: gravação e telemetria','text-anchor="middle" font-size="13"');
+ w('M248,562 C330,562 420,470 500,420 L520,402 L550,402','var(--metal2)',4,['logic','sig'],false);o+=T(300,530,'USB-C: 5 V e telemetria','font-size="13" font-weight="600" transform="rotate(-28 300 530)"');
+ const gcl=g=>g.map(k=>'g-'+k).join(' ');
+ const wires=WS.map(x=>`<g class="w ${gcl(x.g)}"><path d="${x.d}" fill="none" stroke="var(--bg)" stroke-width="${x.wd+5}" stroke-linejoin="round" stroke-linecap="round"/><path d="${x.d}" fill="none" stroke="${x.c}" stroke-width="${x.wd}" stroke-linejoin="round" stroke-linecap="round"/></g>`).join('');
+ const flows=WS.filter(x=>x.flow).map(x=>`<path class="flowp ${gcl(x.g)}" d="${x.d}" stroke="#ffe08a" stroke-width="${Math.max(2,x.wd*.55)}"/>`).join('');
+ const dots=[[812,420,'n3v3'],[822,432,'ngnd'],[635,260,'npb10'],[506,246,'nbp']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--${c})"/>`).join('');
+ $('#sys').innerHTML=o+wires+dots+flows;
+}
+sysDraw();
+function sysMode(m){const s=$('#sys');s.dataset.m=m;for(const b of $$('#visao .seg button'))b.setAttribute('aria-pressed',b.dataset.m===m);$('#sysCap').innerHTML=CAPS[m]}
+for(const b of $$('#visao .seg button'))b.addEventListener('click',()=>sysMode(b.dataset.m));
+sysMode('motor');
+
+/* ---------- armadilha: trincas em pontas opostas ---------- */
+{
+ const yk=k=>362-(k-1)*16,pc=n=>n==='5V'?C('5V'):n==='3V3'?C('3V3'):n==='G'?C('GND'):'var(--mut)';
+ let o=`<defs><marker id="trOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--ok)"/></marker><marker id="trNo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--warn)"/></marker><marker id="trMu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--mut)"/></marker></defs>`;
+ o+=`<rect x="270" y="50" width="100" height="330" rx="6" fill="#17181c" stroke="#4a4f58" stroke-width="1.5"/><rect x="300" y="372" width="40" height="28" rx="5" fill="#c3c8cf"/>`+T(320,422,'USB-C','text-anchor="middle" font-size="13"')+T(320,22,'SWD','text-anchor="middle" font-size="12" fill="var(--mut)"');
+ for(const x of [296,312,328,344])o+=`<line x1="${x}" y1="50" x2="${x}" y2="30" stroke="#d4a017" stroke-width="3"/>`;
+ for(let k=1;k<=20;k++){const y=yk(k);o+=`<rect x="280" y="${y-4}" width="8" height="8" fill="#d4a017"/><rect x="352" y="${y-4}" width="8" height="8" fill="#d4a017"/>`;
+  if(k<=3)o+=T(262,y+5,PB.P1[k-1],`text-anchor="end" font-weight="700" fill="${pc(PB.P1[k-1])}"`);
+  if(k>=18)o+=T(378,y+5,PB.P2[k-1],`font-weight="700" fill="${pc(PB.P2[k-1])}"`)}
+ o+=`<path d="M178,357 L236,361" fill="none" stroke="var(--warn)" stroke-width="2.5" marker-end="url(#trNo)"/>`+T(16,330,'✗ 5V: nada liga aqui','font-weight="700" fill="var(--warn)" font-size="15"')+T(16,350,'1º pino da esquerda: é o','font-size="13"')+T(16,367,'5 V do USB do notebook','font-size="13"');
+ o+=`<path d="M440,55 L412,58" fill="none" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#trOk)"/>`+T(446,52,'✓ último da direita = 3V3','font-weight="700" fill="var(--ok)" font-size="15"')+T(446,71,'vai ao trilho + (T3): módulos','font-size="13"')+T(446,88,'e VCC do IBT-2 ligam no 3V3','font-size="13"');
+ o+=`<path d="M440,112 L404,94" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#trMu)"/>`+T(446,116,'5V da direita: fica vazio','font-size="13"');
+ o+=T(446,210,'esquerda: o 5V é o 1º','font-size="14"')+T(446,232,'direita: o 3V3 é o último','font-size="14"')+T(446,262,'(contando a partir do USB-C)','font-size="12" fill="var(--mut)"');
+ $('#trap').setAttribute('viewBox','0 0 680 432');$('#trap').innerHTML=o;
+}
+
+/* ---------- solda ---------- */
+{
+ const SO=['Ponta limpa e estanhada; placa e peça paradas.','<b>Aquecer:</b> a ponta encosta no pino e na ilha ao mesmo tempo, 1 a 2 s.','<b>Alimentar:</b> o estanho encosta no pino, do lado oposto ao ferro, e corre sozinho pela ilha.','<b>Retirar o estanho</b> primeiro, com o ferro ainda no lugar.','<b>Retirar o ferro</b> e não mexer por 3 s: cone liso e brilhante abraçando o pino.'];
+ let f=0,timer=null;
+ const iron=on=>`<g transform="translate(${on?146:110},${on?188:150}) rotate(40)"><rect x="-180" y="-11" width="90" height="22" rx="6" fill="#2b2f36"/><rect x="-92" y="-6" width="80" height="12" fill="#a7adb5"/><path d="M-12,-6 L0,0 L-12,6 Z" fill="#d7dbe0"/></g>`;
+ const wire=on=>`<g transform="translate(${on?163:200},${on?186:150}) rotate(-40)"><rect x="0" y="-3" width="150" height="6" rx="3" fill="#cfd4da" stroke="#9aa1ab"/></g>`;
+ function draw(){
+  const amt=[0,0,.55,1,1][f];
+  let o=`<defs><radialGradient id="soGlow"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient></defs>`;
+  o+=`<rect x="30" y="200" width="290" height="20" fill="var(--perf)" stroke="var(--perfh)"/><rect x="117" y="194" width="80" height="6" fill="var(--cu)"/><rect x="152" y="110" width="10" height="112" fill="#9aa1ab"/>`;
+  if(f===1||f===2)o+=`<circle cx="152" cy="188" r="40" fill="url(#soGlow)"/>`;
+  if(amt>0){const h=amt*40,sp=36*amt;o+=`<path d="M${157-sp},194 Q${157-sp*0.15},194 152,${194-h} L162,${194-h} Q${157+sp*0.15},194 ${157+sp},194 Z" fill="#d5dae0" stroke="#8f969f"/>`}
+  o+=iron(f>=1&&f<=3)+(f===2?wire(true):(f===3?wire(false):''));
+  o+=T(146,248,'pino','text-anchor="end" font-size="13" fill="var(--mut)"')+T(200,248,'ilha (cobre)','font-size="13" fill="var(--mut)"');
+  // fria e ponte
+  o+=`<rect x="360" y="200" width="80" height="20" fill="var(--perf)" stroke="var(--perfh)"/><rect x="382" y="194" width="36" height="6" fill="var(--cu)"/><rect x="396" y="120" width="8" height="102" fill="#9aa1ab"/><circle cx="400" cy="178" r="15" fill="#a9afb7" stroke="#7c838c"/>`+T(400,248,'solda fria:','text-anchor="middle" font-size="13" font-weight="600"')+T(400,266,'bola fosca','text-anchor="middle" font-size="13"');
+  o+=`<rect x="460" y="200" width="90" height="20" fill="var(--perf)" stroke="var(--perfh)"/><rect x="466" y="194" width="30" height="6" fill="var(--cu)"/><rect x="514" y="194" width="30" height="6" fill="var(--cu)"/><rect x="477" y="140" width="8" height="82" fill="#9aa1ab"/><rect x="525" y="140" width="8" height="82" fill="#9aa1ab"/><path d="M468,194 Q505,160 542,194 Z" fill="#d5dae0" stroke="#8f969f"/>`+T(505,248,'ponte:','text-anchor="middle" font-size="13" font-weight="600" fill="var(--warn)"')+T(505,266,'tire com a malha','text-anchor="middle" font-size="13"');
+  o+=T(30,290,`passo ${f+1} de 5`,'font-size="13" fill="var(--mut)"');
+  $('#solder').innerHTML=o;$('#soCap').innerHTML=SO[f];
+ }
+ const stop=()=>{clearInterval(timer);timer=null;$('#soPlay').textContent='▶ Animar'};
+ $('#soPrev').onclick=()=>{stop();f=(f+4)%5;draw()};$('#soNext').onclick=()=>{stop();f=(f+1)%5;draw()};
+ $('#soPlay').onclick=()=>{if(timer){stop();return}f=0;draw();$('#soPlay').textContent='⏸ Parar';timer=setInterval(()=>{f++;if(f>4){f=4;draw();stop();return}draw()},RM?400:1500)};
+ draw();
+}
+
+/* ---------- motor (M5) ---------- */
+{
+ const MO=['Motor 775 visto por trás, do lado dos terminais. O + tem a marca vermelha.','<b>Lixe</b> um ponto da carcaça perto dos terminais até brilhar e <b>estanhe</b> o ponto.','<b>C1</b> entre os dois terminais, pernas curtas.','<b>C2</b> do terminal + até o ponto lixado.','<b>C3</b> do terminal − até o ponto lixado.','<b>Chicote:</b> vermelho no +, preto no −, trançados; etiquetas M+ e M− na outra ponta.'];
+ let f=0,timer=null;
+ function draw(){
+  let o=`<defs><radialGradient id="moSteel" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#eef0f3"/><stop offset=".7" stop-color="#a3a9b1"/><stop offset="1" stop-color="#7d838c"/></radialGradient></defs>`;
+  o+=`<circle cx="260" cy="170" r="140" fill="url(#moSteel)" stroke="#6f757d" stroke-width="2"/><circle cx="260" cy="170" r="96" fill="#8d939b" stroke="#6f757d"/><circle cx="260" cy="170" r="22" fill="#c9cdd2" stroke="#6f757d"/><circle cx="260" cy="170" r="6" fill="#5c6168"/>`;
+  for(const a of [60,120,240,300]){const r=a*Math.PI/180;o+=`<rect x="${260+75*Math.cos(r)-9}" y="${170+75*Math.sin(r)-4}" width="18" height="8" rx="3" fill="#6f757d" transform="rotate(${a} ${260+75*Math.cos(r)} ${170+75*Math.sin(r)})"/>`}
+  o+=`<rect x="192" y="150" width="16" height="40" rx="3" fill="#c9a227" stroke="#8c6d12"/><rect x="312" y="150" width="16" height="40" rx="3" fill="#c9a227" stroke="#8c6d12"/><circle cx="336" cy="146" r="6" fill="#e03131"/>`+T(200,218,'−','text-anchor="middle" font-size="24" font-weight="700" fill="#15171c"')+T(320,218,'+','text-anchor="middle" font-size="24" font-weight="700" fill="#15171c"');
+  if(f>=1)o+=`<circle cx="328" cy="73" r="12" fill="#f3f5f7" stroke="#fff" stroke-width="2"/><line x1="338" y1="64" x2="372" y2="34" stroke="var(--mut)"/>`+T(376,32,'ponto lixado','font-size="13"');
+  const cap=(x,y,l,lx,ly)=>`<circle cx="${x}" cy="${y}" r="11" fill="#d4862f" stroke="#9c5f1b"/>`+T(lx,ly,l,'font-size="14" font-weight="700" fill="#15171c"');
+  if(f>=2)o+=`<path d="M200,190 L249,240 M271,240 L320,190" stroke="#4a4f57" stroke-width="2.5" fill="none"/>`+cap(260,240,'C1',250,272);
+  if(f>=3)o+=`<path d="M320,150 L332,119 M340,98 L331,85" stroke="#4a4f57" stroke-width="2.5" fill="none"/>`+cap(336,108,'C2',354,112);
+  if(f>=4)o+=`<path d="M200,150 L254,100 M270,86 L317,75" stroke="#4a4f57" stroke-width="2.5" fill="none"/>`+cap(262,92,'C3',226,82);
+  if(f>=5){let r='M320,190 C324,230 290,262 262,292',b='M200,190 C196,230 230,262 258,292';for(let y=292,k=0;y<372;y+=12,k++){r+=` Q${k%2?248:272},${y+6} 260,${y+12}`;b+=` Q${k%2?272:248},${y+6} 260,${y+12}`}o+=`<path d="${b}" stroke="var(--ngnd)" stroke-width="7" fill="none"/><path d="${r}" stroke="#d62828" stroke-width="7" fill="none"/>`+T(282,368,'M+ vermelho','font-size="13"')+T(238,368,'M− preto','text-anchor="end" font-size="13"')}
+  $('#motor').innerHTML=o;$('#moCap').innerHTML=MO[f]+` <span class="muted">(${f+1}/6)</span>`;
+ }
+ const stop=()=>{clearInterval(timer);timer=null;$('#moPlay').textContent='▶ Animar'};
+ $('#moPrev').onclick=()=>{stop();f=(f+5)%6;draw()};$('#moNext').onclick=()=>{stop();f=(f+1)%6;draw()};
+ $('#moPlay').onclick=()=>{if(timer){stop();return}f=0;draw();$('#moPlay').textContent='⏸ Parar';timer=setInterval(()=>{f++;if(f>5){f=5;draw();stop();return}draw()},RM?400:1500)};
+ draw();
+}
+
+/* ---------- cores fixas para desenhos sobre placas (objetos claros nos dois temas) ---------- */
+const FIX={'3V3':'#d6119a',GND:'#1b1b1f','5V':'#e53935','B+':'#7f0000',A4:'#8d5524',PA2:'#f07800',PA3:'#14968a',PB0:'#1565c0',PB1:'#3fa2f0',PB10:'#0d2b6b',PA15:'#7b1fa2',PB3:'#c06bd0',PB6:'#2e7d32',PB7:'#8bbf4a'};
+const CF=n=>FIX[n]||(n&&n[0]==='#'?n:'#6b7079');
+const vis={};const ioVis=new IntersectionObserver(es=>{for(const e of es)vis[e.target.id]=e.isIntersecting});
+
+/* ---------- E1: Black Pill (pinagem real: P1 em cima, P2 embaixo, USB-C a esquerda) ---------- */
+{
+ const TOP=PB.P1,BOT=PB.P2,bx=i=>186+28*i,YT=175,YB=285,SWDY=[207,222,237,252],SWDX=742,SWDN=['GND','CK','IO','3V3'];
+ const ti=n=>TOP.indexOf(n),bi=n=>BOT.indexOf(n);
+ const PINF={A15:['PA15','sensor óptico A (D0) · TIM2_CH1, modo encoder','PA15'],B3:['PB3','sensor óptico B (D0) · TIM2_CH2, modo encoder','PB3'],B6:['PB6','MPU6050 SCL · I2C1, 400 kHz','PB6'],B7:['PB7','MPU6050 SDA · I2C1','PB7'],A2:['PA2','livre: a telemetria agora vai pelo USB',null],A3:['PA3','livre: a telemetria agora vai pelo USB',null],A4:['PA4','tensão do barramento: meio do divisor 10 kΩ / 2,2 kΩ · ADC1_IN4','A4'],B0:['PB0','IBT-2 RPWM · TIM3_CH3, PWM de 20 kHz','PB0'],B1:['PB1','IBT-2 LPWM · TIM3_CH4, PWM de 20 kHz','PB1'],B10:['PB10','IBT-2 R_EN e L_EN juntos · pull-down de 10 kΩ ao GND','PB10'],A5:['PA5','IBT-2 R_IS (opcional, USE_CURRENT_SENSE 1): não usado aqui',null],A6:['PA6','IBT-2 L_IS (opcional): não usado aqui',null],A0:['PA0','botão KEY da placa: armar e parar (já ligado na placa)',null],C13:['PC13','LED da placa (estados no I3)',null],A11:['PA11','USB D− (telemetria; já ligado no conector USB-C)',null],A12:['PA12','USB D+ (telemetria; já ligado no conector USB-C)',null],B2:['PB2','reservado: BOOT1, não use',null],R:['NRST','reset',null],VB:['VBAT','bateria do relógio, não usado',null],'3V3':['3V3','saída de 3,3 V do regulador da Black Pill: MPU6050, sensores e VCC do IBT-2','3V3'],'5V':['5V','5 V que vem do USB-C do notebook. Nada liga aqui','5V'],G:['GND','terra','GND']};
+ const USED={pins:{t:['G','3V3','B10','B1','B0','A4'],b:['A15','B3','B6','B7','G','3V3']},mpu:{t:[],b:['B6','B7','G','3V3']},opt:{t:[],b:['A15','B3','G','3V3']}};
+ const CUR=(x1,y1,x2,y2)=>`M${x1},${y1} C${x1},${y1+(y2>y1?34:-34)} ${x2},${y2+(y2>y1?-40:40)} ${x2},${y2}`;
+ const VB={pins:'0 130 900 200',mpu:'0 130 900 350',opt:'0 130 900 350'};
+ const modPins=(x0,y,names,down)=>names.map((n,i)=>{const x=x0+i*(names.length>4?18:22);return `<rect x="${x-3}" y="${down?y-8:y}" width="6" height="8" fill="#d4a017"/>`+T(x+4,down?y+8:y-6,n,`font-size="10.5" fill="#fff" transform="rotate(${down?90:-90} ${x+4} ${down?y+8:y-6})"`)}).join('');
+ const MODS={
+  pins:{draw:()=>'',wires:[],cap:'Pinos usados (tabela 4 do guia), com a ordem da sua placa: na fileira de cima (P1), 5V, G e 3V3 ficam colados no USB-C; na de baixo (P2), ficam na ponta do SWD. Toque num pino para ver a função.'},
+  mpu:{draw:()=>`<rect x="548" y="380" width="152" height="94" rx="6" fill="#2156c9"/>`+T(624,464,'MPU6050 (GY-521)','text-anchor="middle" font-size="12" fill="#fff" font-weight="600"')+modPins(560,380,['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],1),
+   wires:[[CUR(578,372,bx(bi('G')),YB+4),C('GND'),'<b>GND</b> do MPU6050 → G (fileira de baixo, ponta do SWD).'],[CUR(560,372,bx(bi('3V3')),YB+4),C('3V3'),'<b>VCC</b> → 3V3 (fileira de baixo, último pino). O pino 5V fica dois antes: não erre a fileira.'],[CUR(596,372,bx(bi('B6')),YB+4),C('PB6'),'<b>SCL</b> → B6 (PB6).'],[CUR(614,372,bx(bi('B7')),YB+4),C('PB7'),'<b>SDA</b> → B7 (PB7). XDA, XCL, AD0 e INT ficam sem ligar.']],
+   cap:'4 jumpers, com a placa desligada. Na protoboard, VCC e GND vêm dos trilhos da direita (T9 a T12). Seta Y do módulo para cima: aceleração em y ≈ +1 g.'},
+  opt:{draw:()=>[['A',230],['B',400]].map(([n,x0])=>`<rect x="${x0}" y="380" width="140" height="94" rx="6" fill="#1f6f4a"/><rect x="${x0+84}" y="420" width="16" height="46" fill="#111"/><rect x="${x0+112}" y="420" width="16" height="46" fill="#111"/>`+T(x0+12,464,'sensor '+n,'font-size="13" fill="#fff" font-weight="700"')+modPins(x0+20,380,['VCC','GND','D0','A0'],1)).join(''),
+   wires:[[CUR(272,372,bx(bi('G')),YB+4),C('GND'),'<b>GND</b> do sensor A → G.'],[CUR(442,372,bx(bi('G')),YB+4),C('GND'),'<b>GND</b> do sensor B → G (os dois juntos).'],[CUR(250,372,bx(bi('3V3')),YB+4),C('3V3'),'<b>VCC</b> do sensor A → 3V3.'],[CUR(420,372,bx(bi('3V3')),YB+4),C('3V3'),'<b>VCC</b> do sensor B → 3V3.'],[CUR(294,372,bx(bi('A15')),YB+4),C('PA15'),'<b>D0</b> do sensor A → A15 (PA15).'],[CUR(464,372,bx(bi('B3')),YB+4),C('PB3'),'<b>D0</b> do sensor B → B3 (PB3). A0 dos dois fica sem ligar.']],
+   cap:'6 jumpers: VCC e GND dos dois sensores vão juntos no 3V3 e no G; A0 sem ligar. Na protoboard: T13 a T16.'}};
+ let tab='pins',timer=null;
+ function render(){
+  const u=USED[tab];
+  let o=`<defs><linearGradient id="bpAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#b9bec6"/></linearGradient></defs>`;
+  o+=`<rect x="160" y="166" width="600" height="128" rx="6" fill="#17181c" stroke="#4a4f58" stroke-width="1.5"/><rect x="136" y="214" width="28" height="32" rx="5" fill="#c3c8cf"/>`+T(130,235,'USB-C','text-anchor="end" font-size="12"');
+  o+=`<rect x="418" y="208" width="44" height="44" fill="#2b2d33" transform="rotate(45 440 230)"/>`+T(440,234,'F411','text-anchor="middle" fill="#fff" font-size="11"')+`<rect x="214" y="196" width="22" height="14" rx="2" fill="#d9dce1"/>`+T(242,207,'NRST','fill="#fff" font-size="11"')+`<rect x="214" y="250" width="22" height="14" rx="2" fill="#d9dce1"/>`+T(242,261,'BOOT0','fill="#fff" font-size="11"')+`<rect x="640" y="236" width="22" height="14" rx="2" fill="#d9dce1"/>`+T(668,247,'KEY','fill="#fff" font-size="11"')+`<rect x="610" y="200" width="9" height="9" fill="#ff6b6b"/>`+T(624,209,'LED','fill="#fff" font-size="11"')+T(500,262,'WeAct Black Pill','fill="#fff" font-size="13" font-weight="600"');
+  SWDY.forEach((y,i)=>{o+=`<rect x="${SWDX-4}" y="${y-4}" width="8" height="8" fill="#d4a017"/>`+T(SWDX-10,y+4,SWDN[i],'text-anchor="end" fill="#fff" font-size="10.5"')});
+  let lab='',hit='';
+  const pin=(name,i,row)=>{const x=bx(i),y=row==='t'?YT:YB,on=(u[row]||[]).includes(name),inf=PINF[name],nt=inf&&inf[2];let s=`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#d4a017"/>`;if(on)s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${nt==='GND'?'#c9ced6':CF(nt)}" stroke-width="3"/>`;lab+=T(x,row==='t'?y-16:y+25,name,`text-anchor="middle" font-size="12.5" font-weight="${on?700:400}" fill="${on?C(nt):'var(--mut)'}" class="hc"`);hit+=`<rect class="pinhit" data-pin="${name}" x="${x-13}" y="${row==='t'?y-30:y-8}" width="26" height="40" fill="transparent" style="cursor:pointer"/>`;return s};
+  TOP.forEach((n,i)=>o+=pin(n,i,'t'));BOT.forEach((n,i)=>o+=pin(n,i,'b'));
+  o+=`<rect x="${bx(0)-14}" y="${YT-35}" width="${bx(2)-bx(0)+28}" height="24" rx="3" fill="none" stroke="var(--or)" stroke-width="2"/><rect x="${bx(17)-14}" y="${YB+12}" width="${bx(19)-bx(17)+28}" height="18" rx="3" fill="none" stroke="var(--or)" stroke-width="2"/>`;
+  const M=MODS[tab];o+=M.draw();
+  o+=M.wires.map((w,i)=>`<g class="bw" data-i="${i}"><path class="draw" pathLength="1" d="${w[0]}" fill="none" stroke="var(--panel)" stroke-width="8" stroke-linecap="round"/><path class="draw" pathLength="1" d="${w[0]}" fill="none" stroke="${w[1]}" stroke-width="4" stroke-linecap="round"/></g>`).join('');
+  o+=lab+hit;$('#bp').setAttribute('viewBox',VB[tab]);$('#bp').innerHTML=o;$('#bpCap').innerHTML=M.cap;
+  $('#bpPlay').hidden=!M.wires.length;
+  for(const h of $$('#bp .pinhit'))h.addEventListener('click',()=>{const n=h.dataset.pin,inf=PINF[n];$('#bpCap').innerHTML=inf?`<b>${n} = ${inf[0]}</b> · ${inf[1]}`:`<b>${n}</b> · livre neste projeto`});
+ }
+ function play(){
+  clearTimeout(timer);const gs=$$('#bp .bw'),W=MODS[tab].wires;if(!gs.length)return;
+  if(RM){for(const p of $$('#bp .bw path'))p.classList.remove('off');$('#bpCap').innerHTML=W.map((w,i)=>`${i+1}. ${w[2]}`).join('<br>');return}
+  for(const p of $$('#bp .bw path'))p.classList.add('off');
+  let i=0;const step=()=>{if(i>=gs.length)return;for(const p of $$('path',gs[i]))p.classList.remove('off');$('#bpCap').innerHTML=`<span class="muted">Fio ${i+1} de ${gs.length}:</span> ${W[i][2]}`;i++;timer=setTimeout(step,1700)};
+  requestAnimationFrame(()=>requestAnimationFrame(step));
+ }
+ for(const b of $$('#e1tabs button'))b.addEventListener('click',()=>{clearTimeout(timer);tab=b.dataset.t;for(const x of $$('#e1tabs button'))x.setAttribute('aria-pressed',x===b);render()});
+ $('#bpPlay').addEventListener('click',play);
+ render();
+}
+
+/* ---------- Protoboard ---------- */
+{
+ const D=PB,Y=k=>724-(k-1)*24;
+ const LX={o1:262,o2:286,o3:310,o4:334,o5:358},RX={o1:526,o2:502,o3:478,o4:454,o5:430},RAIL={LRm:190,LRp:214,RRm:566,RRp:590};
+ const EXT={'MPU.VCC':'MPU6050: VCC','MPU.GND':'MPU6050: GND','MPU.SCL':'MPU6050: SCL','MPU.SDA':'MPU6050: SDA','SENS.VCC':'sensores A e B: VCC','SENS.GND':'sensores A e B: GND','SA.D0':'sensor A: D0','SB.D0':'sensor B: D0','IBT.RPWM':'IBT-2: RPWM','IBT.LPWM':'IBT-2: LPWM','IBT.EN':'IBT-2: R_EN e L_EN','IBT.VCC':'IBT-2: VCC','IBT.GND':'IBT-2: GND','SENSE':'medida B+ (via R1)'};
+ const PH={alim:'agora, USB-C fora',comp:'agora, USB-C fora',braco:'nos testes do E1, USB-C fora',ibt:'na integração, tudo desligado',medida:'na integração, tudo desligado'};
+ const PART={T5:['10 kΩ',['#7b4a1e','#111','#f08c00','#c9a227']],T6:['100 nF',null],T8:['2,2 kΩ',['#d32f2f','#d32f2f','#d32f2f','#c9a227']]};
+ const isN=v=>Array.isArray(v),isR=v=>typeof v==='string'&&RAIL[v]!==undefined;
+ const pos=(v,h)=>isN(v)?[v[0]==='L'?LX[h]:RX[h],Y(v[1])]:isR(v)?[RAIL[v],Y(h)]:null;
+ const where=(v,h)=>{if(isN(v)){const [s,k]=v;if(s==='L'&&k===D.noA4)return 'nó do A4 (3 fileiras acima do VB, lado esquerdo)';const n=s==='L'?D.P1[k-1]:D.P2[k-1];return `fileira do ${n} (${s==='L'?'esquerda':'direita'}, pino ${k} a partir do USB-C)`}if(isR(v))return {LRm:'trilho − da esquerda',LRp:'trilho + da esquerda',RRm:'trilho − da direita',RRp:'trilho + da direita (3V3)'}[v]+`, na altura da fileira ${h}`;return EXT[v]||v};
+ let cur=-1;
+ function draw(){
+  const act=cur<0?null:D.conn[cur].id,dim=id=>act&&act!==id?' opacity="0.12"':'';
+  let o=T(390,58,'trilhos: confira a continuidade da fileira 1 à 27 (passo 3)','text-anchor="middle" font-size="12" fill="var(--mut)"');
+  o+=`<rect x="160" y="64" width="462" height="698" rx="9" fill="#e2e4de" stroke="#c9ccc4"/><rect x="170" y="70" width="64" height="684" rx="6" fill="#f3f4f1" stroke="#cfd2cb"/><rect x="248" y="70" width="124" height="684" rx="6" fill="#f3f4f1" stroke="#cfd2cb"/><rect x="416" y="70" width="124" height="684" rx="6" fill="#f3f4f1" stroke="#cfd2cb"/><rect x="548" y="70" width="64" height="684" rx="6" fill="#f3f4f1" stroke="#cfd2cb"/>`;
+  o+=`<line x1="177" y1="80" x2="177" y2="744" stroke="#3b82f6" stroke-width="2"/><line x1="227" y1="80" x2="227" y2="744" stroke="#ef4444" stroke-width="2"/><line x1="555" y1="80" x2="555" y2="744" stroke="#3b82f6" stroke-width="2"/><line x1="605" y1="80" x2="605" y2="744" stroke="#ef4444" stroke-width="2"/>`;
+  o+=T(190,94,'−','text-anchor="middle" font-size="16" font-weight="700" fill="#2563eb"')+T(214,94,'+','text-anchor="middle" font-size="16" font-weight="700" fill="#dc2626"')+T(566,94,'−','text-anchor="middle" font-size="16" font-weight="700" fill="#2563eb"')+T(590,94,'+','text-anchor="middle" font-size="16" font-weight="700" fill="#dc2626"');
+  for(let k=1;k<=26;k++){const y=Y(k);for(const x of [...Object.values(LX),...Object.values(RX),...Object.values(RAIL)])o+=`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#5a5d63"/>`}
+  o+=`<rect x="205" y="104" width="18" height="640" rx="2" fill="#f5d76e" opacity=".9"/>`+T(214,420,'fita: não usar','text-anchor="middle" font-size="11" font-weight="700" fill="#5c4a00" transform="rotate(-90 214 420)"');
+  // Black Pill
+  o+=`<rect x="298" y="252" width="192" height="488" rx="6" fill="#17181c"/><rect x="375" y="738" width="40" height="30" rx="5" fill="#c3c8cf"/><rect x="383" y="768" width="24" height="30" fill="#2b2f36"/><rect x="373" y="498" width="44" height="44" fill="#2b2d33" transform="rotate(45 395 520)"/>`+T(395,524,'F411','text-anchor="middle" font-size="10" fill="#fff"')+`<rect x="375" y="575" width="14" height="14" rx="2" fill="#d9dce1"/><rect x="401" y="575" width="14" height="14" rx="2" fill="#d9dce1"/>`+T(382,602,'NRST','text-anchor="middle" font-size="7.5" fill="#fff"')+T(408,614,'BOOT0','text-anchor="middle" font-size="7.5" fill="#fff"')+`<rect x="400" y="306" width="18" height="16" rx="2" fill="#d9dce1"/>`+T(409,336,'KEY','text-anchor="middle" font-size="9" fill="#fff"')+`<circle cx="378" cy="314" r="4" fill="#ff6b6b"/>`;
+  [0,1,2,3].forEach(i=>{const x=358+24*i;o+=`<line x1="${x}" y1="252" x2="${x}" y2="224" stroke="#d4a017" stroke-width="3"/>`+T(x,216,['GND','CK','IO','3V3'][i],'text-anchor="middle" font-size="10" font-weight="700" fill="#1d1f24"')});
+  const usedPins=new Set();for(const c of D.conn)for(const v of [c.a,c.b])if(isN(v)&&v[1]<=20)usedPins.add(v.join());
+  for(let k=1;k<=20;k++){for(const [s,x,names,lx,anc] of [['L',334,D.P1,346,'start'],['R',454,D.P2,442,'end']]){const y=Y(k),n=names[k-1],on=usedPins.has(s+','+k)||((s==='L'&&['G'].includes(n))||(s==='R'&&['G','3V3'].includes(n)));o+=`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#d4a017"/>`+T(lx,y+4,n,`text-anchor="${anc}" font-size="11" font-weight="${on?700:400}" fill="${on?'#fff':'#8b8f98'}"`)}}
+  // ligacoes
+  const ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="#f3f4f1" stroke-width="${w+4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let labs='';
+  for(const c of D.conn){
+   const col=CF(D.net[c.id]),A=pos(c.a,c.ha),B=pos(c.b,c.hb);let g='';
+   if(A&&B){
+    if(PART[c.id]){const [xh,y]=A,[xr]=B,[val,bands]=PART[c.id];g+=`<line x1="${xr}" y1="${y}" x2="${xh}" y2="${y}" stroke="#8a929c" stroke-width="2.4"/>`;if(bands){g+=`<rect x="${xr+16}" y="${y-6}" width="${xh-xr-32}" height="12" rx="5" fill="#e8d3a8" stroke="#b89c6a"/>`;bands.forEach((b,i)=>{g+=`<rect x="${xr+16+(xh-xr-32)*[.15,.32,.5,.78][i]-2}" y="${y-6}" width="4" height="12" fill="${b}"/>`})}else g+=`<ellipse cx="${(xr+xh)/2}" cy="${y}" rx="11" ry="8" fill="#d4862f" stroke="#9c5f1b"/>`;labs+=T((xr+xh)/2,y-11,val,'text-anchor="middle" font-size="10" font-weight="700" fill="#1d1f24"')}
+    else if(c.id==='T4')g+=ln(`M${A[0]},${A[1]} C${A[0]},${A[1]-44} ${B[0]},${B[1]-44} ${B[0]},${B[1]}`,col,3.4);
+    else if(c.id==='T7'){const [x1,y1]=A,[x2,y2]=B;g+=ln(`M${x1},${y1} C${x1-24},${y1} 241,${y1-4} 241,${y1-24} L241,${y2+24} C241,${y2+4} ${x2-24},${y2} ${x2},${y2}`,col,3.4)}
+    else g+=ln(`M${A[0]},${A[1]} C${A[0]+(B[0]-A[0])*.25},${A[1]-16} ${B[0]-(B[0]-A[0])*.25},${B[1]-16} ${B[0]},${B[1]}`,col,3.4);
+    g+=[A,B].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${col}"/>`).join('');
+   }else{
+    const [x,y]=B,left=x<394,lab=`${c.id} · ${EXT[c.a]}`;let d,ty;
+    if(c.id==='T22'){d=`M${x},${y} L${x},128 L164,128`;ty=132}
+    else if(left){const out=x===RAIL.LRm;d=out?`M${x},${y} L164,${y}`:`M${x},${y} C${x-16},${y} ${x-16},${y+12} ${x-30},${y+12} L164,${y+12}`;ty=(out?y:y+12)+4}
+    else{const out=x===RAIL.RRp;d=out?`M${x},${y} L620,${y}`:`M${x},${y} C${x+16},${y} ${x+16},${y+12} ${x+30},${y+12} L620,${y+12}`;ty=(out?y:y+12)+4}
+    g+=ln(d,col,3.2)+`<circle cx="${x}" cy="${y}" r="4" fill="${col}"/>`;
+    labs+=`<g${dim(c.id)}>`+T(left?158:626,ty,lab,`text-anchor="${left?'end':'start'}" font-size="12" font-weight="600" fill="${C(D.net[c.id])}"`)+'</g>';
+   }
+   o+=`<g${dim(c.id)}>${g}</g>`;
+  }
+  o+=labs;
+  if(cur>=0){const c=D.conn[cur];for(const [v,h] of [[c.a,c.ha],[c.b,c.hb]]){const P=pos(v,h);if(P)o+=`<circle cx="${P[0]}" cy="${P[1]}" r="11" fill="none" stroke="#e0570f" stroke-width="3"/>`}}
+  $('#pbd').innerHTML=o;
+  for(const tr of $$('#plist tbody tr'))tr.classList.toggle('cur',+tr.dataset.i===cur);
+ }
+ const cap=i=>{const c=D.conn[i];return `<b>${c.id}</b> · ${PH[c.g]} · ${where(c.a,c.ha)} → ${where(c.b,c.hb)}. ${c.d[0].toUpperCase()+c.d.slice(1)}. <span class="muted">(${i+1} de ${D.conn.length})</span>`};
+ const go=i=>{cur=Math.max(0,Math.min(D.conn.length-1,i));$('#pbCap').innerHTML=cap(cur);$('#pbNext').textContent='Próximo ▶';draw()};
+ $('#pbNext').addEventListener('click',()=>go(cur+1));$('#pbPrev').addEventListener('click',()=>go(cur<0?0:cur-1));
+ $('#pbAll').addEventListener('click',()=>{cur=-1;$('#pbNext').textContent='Passo a passo ▶';$('#pbCap').innerHTML='Todas as ligações. Use “Passo a passo” para ver uma de cada vez, na ordem de montagem.';draw()});
+ $('#plist tbody').innerHTML=D.conn.map((c,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-k="pb-${c.id}" aria-label="${c.id} feita"></td><td><b>${c.id}</b></td><td>${where(c.a,c.ha)}</td><td>${where(c.b,c.hb)}</td><td>${PH[c.g]}</td><td class="nw"><span class="sw" style="background:${CF(D.net[c.id])}"></span>${NETNAME[D.net[c.id]]}</td></tr>`).join('');
+ for(const tr of $$('#plist tbody tr'))tr.addEventListener('click',e=>{if(e.target.closest('input'))return;go(+tr.dataset.i);$('#pbd').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})});
+ $('#pbCap').innerHTML='Todas as ligações. Use “Passo a passo” para ver uma de cada vez, na ordem de montagem.';
+ draw();
+}
+
+/* ---------- E4: fios de 12 V até o IBT-2, com os capacitores ---------- */
+{
+ const wr=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ let o=wr('M8,110 L500,110','var(--nbp)',8)+wr('M8,290 L500,290','var(--ngnd)',8);
+ o+=`<rect x="500" y="80" width="56" height="240" rx="6" fill="#b3261e"/><rect x="500" y="92" width="34" height="36" rx="3" fill="#2f9e44"/><rect x="500" y="272" width="34" height="36" rx="3" fill="#2f9e44"/><circle cx="517" cy="110" r="9" fill="#c7ccd3" stroke="#7e858e"/><circle cx="517" cy="290" r="9" fill="#c7ccd3" stroke="#7e858e"/>`+T(528,206,'IBT-2','text-anchor="middle" font-size="13" font-weight="700" fill="#fff" transform="rotate(-90 528 206)"')+T(492,98,'B+','text-anchor="end" font-size="13" font-weight="700"')+T(492,318,'B−','text-anchor="end" font-size="13" font-weight="700"');
+ for(const cx of [340,410])o+=`<line x1="${cx}" y1="110" x2="${cx}" y2="160" stroke="#6b7079" stroke-width="3"/><line x1="${cx}" y1="240" x2="${cx}" y2="290" stroke="#6b7079" stroke-width="3"/><circle cx="${cx}" cy="200" r="32" fill="#1f2a44" stroke="#0d1424" stroke-width="2"/><path d="M${cx-27},217 A32,32 0 0 0 ${cx+27},217 Z" fill="#d9dee6"/>`+T(cx,230,'− − −','text-anchor="middle" font-size="11" font-weight="700" fill="#1f2a44"')+T(cx,192,'4700 µF','text-anchor="middle" font-size="10" fill="#fff"')+T(cx,206,'35 V','text-anchor="middle" font-size="10" fill="#fff"');
+ o+=`<line x1="462" y1="110" x2="462" y2="290" stroke="#6b7079" stroke-width="2.5"/><ellipse cx="462" cy="200" rx="15" ry="10" fill="#d4862f" stroke="#9c5f1b"/>`+T(462,204,'104','text-anchor="middle" font-size="10" fill="#fff"')+T(462,228,'100 nF','text-anchor="middle" font-size="11" class="hp"');
+ o+=wr('M260,110 L260,84','var(--nbp)',2.5)+wr('M260,50 L260,22','var(--na4)',2.5)+`<rect x="252" y="44" width="16" height="46" rx="5" fill="#1b1b1f" opacity=".16"/><rect x="254" y="52" width="12" height="30" rx="5" fill="#e8d3a8" stroke="#b89c6a"/>`+[['#7b4a1e',.15],['#111',.32],['#f08c00',.5],['#c9a227',.78]].map(([c,f])=>`<rect x="254" y="${52+30*f-2}" width="12" height="4" fill="${c}"/>`).join('')+T(274,64,'R1 10 kΩ','font-size="12" font-weight="700"')+T(274,80,'no termo-retrátil','font-size="11" fill="var(--mut)"')+T(266,28,'medida → nó do A4 (T22)','font-size="12"');
+ for(const [x,y] of [[340,110],[410,110],[462,110],[340,290],[410,290],[462,290],[260,110]])o+=`<circle cx="${x}" cy="${y}" r="5" fill="#c4c9cf" stroke="#7d848d"/>`;
+ o+=`<path d="M340,336 L340,346 L500,346 L500,336" fill="none" stroke="var(--mut)" stroke-width="1.5"/>`+T(420,364,'≤ 5 cm até os bornes','text-anchor="middle" font-size="12" fill="var(--mut)"');
+ o+=T(10,98,'da fonte V+ (vermelho, 14 AWG)','font-size="12"')+T(10,318,'da fonte V− (preto, 14 AWG)','font-size="12"')+T(10,200,'emenda: tire 8 mm do isolamento,','font-size="12" fill="var(--mut)"')+T(10,216,'enrole a perna, solde, isole','font-size="12" fill="var(--mut)"')+T(10,232,'faixa “−” sempre no fio preto','font-size="12" font-weight="700"');
+ $('#prot').innerHTML=o;
+ let p=`<defs><pattern id="psPerf" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#8d939b"/></pattern><linearGradient id="psAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#b9bec6"/></linearGradient></defs>`;
+ p+=T(40,14,'chave 110/220 na lateral, se houver: na tensão da tomada','font-size="12" fill="var(--mut)"')+`<rect x="40" y="22" width="480" height="108" rx="6" fill="url(#psAlu)" stroke="#80868f"/><rect x="52" y="30" width="300" height="48" fill="url(#psPerf)"/><rect x="30" y="44" width="14" height="28" rx="3" fill="#d14d14"/><circle cx="470" cy="56" r="8" fill="#4c7fe0" stroke="#2a4f9c"/><circle cx="500" cy="56" r="4" fill="#5fd068"/>`+T(470,40,'V.ADJ','text-anchor="middle" font-size="11" fill="#15171c"');
+ p+=`<rect x="56" y="100" width="430" height="44" rx="3" fill="#1d1f24"/>`;
+ for(const [n,x] of [['L',86],['N',140],['⏚',194],['V−',266],['V−',320],['V+',374],['V+',428]])p+=`<rect x="${x-18}" y="104" width="36" height="36" rx="2" fill="#2e3138"/><circle cx="${x}" cy="122" r="11" fill="#c7ccd3" stroke="#7e858e"/><path d="M${x-7},122 L${x+7},122" stroke="#5c636d" stroke-width="2.5"/>`+T(x,94,n,'text-anchor="middle" font-size="14" font-weight="700" fill="#15171c"');
+ p+=wr('M86,140 L86,196 L132,220','#8a5a2b',4)+wr('M140,140 L140,220','#1e5bd6',4)+wr('M194,140 L194,196 L148,220','#7cb342',4)+`<rect x="112" y="218" width="56" height="22" rx="6" fill="#6b7079"/>`+T(176,234,'cabo de força','font-size="12"');
+ p+=wr('M266,140 L266,244','var(--ngnd)',5)+T(274,214,'→ B− do IBT-2 (preto)','font-size="12"')+wr('M428,140 L428,244','var(--nbp)',5)+T(436,214,'→ B+ do IBT-2','font-size="12"')+T(436,232,'(vermelho)','font-size="12"');
+ $('#psu').innerHTML=p;
+}
+
+/* ---------- E5 e I3: calculadoras do divisor ---------- */
+{
+ const a4=()=>{const v=parseFloat($('#vbp').value);$('#va4').textContent=isFinite(v)?dec(v*2.2/12.2)+' V':'—'};$('#vbp').addEventListener('input',a4);a4();
+ const vd=()=>{const m=parseFloat($('#vm').value),d=parseFloat($('#vd').value);if(!(m>0&&d>0)){$('#vdiv').textContent='—';$('#vdiff').textContent='';return}const df=(d-m)/m*100;$('#vdiff').textContent=`diferença: ${dec(df,2)} % → ${Math.abs(df)>3?'corrigir':'dentro dos 3 %, não precisa'}`;$('#vdiv').textContent=(5.545*m/d).toFixed(4)};
+ $('#vm').addEventListener('input',vd);$('#vd').addEventListener('input',vd);vd();
+}
+
+/* ---------- E6: braço e chicotes ---------- */
+{
+ const PX=260,PY=300;let run=!RM,t0=performance.now(),tp=0;
+ const rot=(lx,ly,a)=>{const c=Math.cos(a),s=Math.sin(a);return [PX+lx*c-ly*s,PY+lx*s+ly*c]};
+ function cable(p,c1,c2,q,cols,off){return cols.map((col,i)=>{const d=(i-(cols.length-1)/2)*off;return `<path d="M${p[0]+d},${p[1]} C${c1[0]+d},${c1[1]} ${c2[0]+d},${c2[1]} ${q[0]+d},${q[1]}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`}).join('')}
+ function draw(deg){
+  const a=deg*Math.PI/180;let o='';
+  o+=`<rect x="40" y="392" width="440" height="22" rx="4" fill="#4a4f57"/>`+T(260,434,'bandeja da eletrônica (atrás da base)','text-anchor="middle" font-size="13"');
+  o+=`<rect x="238" y="300" width="44" height="94" fill="#9aa0a8"/>`;
+  for(const s of [-1,1]){const [x,y]=rot(0,62,s*25*Math.PI/180);o+=`<rect x="${x-12+s*8}" y="${y-7}" width="24" height="14" rx="3" fill="#1b1b1f"/>`}
+  if(RM)for(const s of [-1,1])o+=`<g transform="rotate(${s*25} ${PX} ${PY})" opacity=".35"><rect x="${PX-22}" y="${PY-205}" width="44" height="262" rx="20" fill="none" stroke="var(--mut)" stroke-dasharray="6 5"/></g>`;
+  // cabos livres (fora do braço)
+  const m1=rot(-20,-22,a),m2=rot(20,-22,a);
+  o+=cable(m1,rot(-70,30,a),[120,330],[150,392],['#d62828','var(--ngnd)'],4);
+  o+=cable(m2,rot(70,30,a),[400,330],[370,392],['#d6119a','#2e7d32','#7b1fa2'],3.5);
+  // braço
+  o+=`<g transform="rotate(${deg} ${PX} ${PY})"><rect x="${PX-22}" y="${PY-205}" width="44" height="262" rx="20" fill="#3a6fd8"/><circle cx="${PX}" cy="${PY-190}" r="48" fill="#b9bec6" stroke="#80868f" stroke-width="2"/><rect x="${PX-60}" y="${PY-200}" width="14" height="10" fill="#c9a227"/><rect x="${PX-60}" y="${PY-182}" width="14" height="10" fill="#c9a227"/>`+T(PX,PY-186,'motor','text-anchor="middle" font-size="12" fill="#15171c" font-weight="600"')+`<rect x="${PX+2}" y="${PY-106}" width="30" height="22" rx="3" fill="#2156c9"/>`+T(PX+17,PY-91,'MPU','text-anchor="middle" font-size="10" fill="#fff"');
+  o+=`<path d="M${PX-46},${PY-195} C${PX-34},${PY-150} ${PX-20},${PY-120} ${PX-20},${PY-22}" fill="none" stroke="#d62828" stroke-width="3.2"/><path d="M${PX-46},${PY-178} C${PX-30},${PY-140} ${PX-16},${PY-110} ${PX-16},${PY-22}" fill="none" stroke="#1b1b1f" stroke-width="3.2"/>`;
+  o+=['#d6119a','#2e7d32','#7b1fa2'].map((c,i)=>`<path d="M${PX+14+i*3},${PY-84} L${PX+18+i*3},${PY-22}" stroke="${c}" stroke-width="3" fill="none"/>`).join('');
+  o+=`<circle cx="${PX}" cy="${PY}" r="16" fill="#dfe3e8" stroke="#6f757d" stroke-width="2"/><circle cx="${PX}" cy="${PY}" r="5" fill="#6f757d"/></g>`;
+  o+=T(30,170,'chicote do motor','font-size="13" font-weight="600"')+T(30,188,'(14 AWG, trançado)','font-size="12" fill="var(--mut)"')+T(490,150,'sinais: MPU6050','text-anchor="end" font-size="13" font-weight="600"')+T(490,168,'e sensores','text-anchor="end" font-size="13" font-weight="600"')+T(64,352,'laço folgado','font-size="12" fill="var(--mut)"')+T(456,352,'laço folgado','text-anchor="end" font-size="12" fill="var(--mut)"')+T(PX,384,'batentes ±25°','text-anchor="middle" font-size="12" fill="var(--mut)"');
+  $('#arm').innerHTML=o;
+ }
+ function loop(now){if(run&&vis.arm){draw(25*Math.sin((now-t0)/3200*2*Math.PI))}requestAnimationFrame(loop)}
+ draw(0);if(!RM)requestAnimationFrame(loop);else $('#armPlay').hidden=true;
+ $('#armPlay').addEventListener('click',()=>{run=!run;if(run)t0=performance.now()-tp;else tp=performance.now()-t0;$('#armPlay').textContent=run?'⏸ Pausar':'▶ Balançar'});
+ ioVis.observe($('#arm'));
+}
+{
+ const HS=[
+  {t:'Protoboard → MPU6050 (GY-521)',L:{free:1,p:[['T9 · + da direita','3V3'],['T10 · − da direita','GND'],['T11 · fileira do B6','PB6'],['T12 · fileira do B7','PB7']]},R:[{n:'GY-521',p:['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT']}],W:[[0,0,0],[1,0,1],[2,0,2],[3,0,3]],c:'4 fios trançados. Na ponta do módulo, a ordem 3V3, GND, SCL, SDA é a dos 4 primeiros pinos do GY-521: os fios não se cruzam. XDA, XCL, AD0 e INT sem ligar (AD0 solto dá o endereço 0x68).'},
+  {t:'Protoboard → sensores A e B',L:{free:1,p:[['T13 · + da direita','3V3'],['T14 · − da direita','GND'],['T15 · fileira do A15','PA15'],['T16 · fileira do B3','PB3']]},R:[{n:'sensor A',p:['VCC','GND','D0','A0']},{n:'sensor B',p:['VCC','GND','D0','A0']}],W:[[0,0,0],[0,1,0],[1,0,1],[1,1,1],[2,0,2],[3,1,2]],c:'3V3 e GND se dividem na ponta do braço; A15 só no sensor A, B3 só no B. A0 dos dois sem ligar.'},
+  {t:'Protoboard → IBT-2',L:{free:1,p:[['T17 · fileira do B0','PB0'],['T18 · fileira do B1','PB1'],['T19 · fileira do B10','PB10'],['T20 · fileira do 3V3 (esq.)','3V3'],['T21 · − da esquerda','GND']]},R:[{n:'IBT-2',p:['RPWM','LPWM','R_EN','L_EN','R_IS','L_IS','VCC','GND']}],W:[[0,0,0],[1,0,1],[2,0,2],[2,0,3],[3,0,6],[4,0,7]],c:'O EN se divide em dois, para R_EN e L_EN. R_IS e L_IS livres. VCC no 3V3 (3º pino da esquerda, a partir do USB-C).'},
+  {t:'Medida do B+ → protoboard',L:{free:1,p:[['B+ → R1 10 kΩ','A4']]},R:[{n:'protoboard',p:['T22 · nó do A4']}],W:[[0,0,0]],c:'O R1 fica soldado no fio B+, junto dos capacitores: o fio que chega na protoboard não leva 12 V direto.'}];
+ const html=HS.map(h=>{
+  const rh=28,top=60,LX=212,RX=392;let rows=0;const ry=[];h.R.forEach(m=>{ry.push(rows);rows+=m.p.length+1});rows--;
+  const H=top+Math.max(h.L.p.length,rows)*rh+6;
+  let o=T(16,24,h.t,'font-size="15" font-weight="700"');
+  if(!h.L.free)o+=`<rect x="${LX-12}" y="${top-14}" width="24" height="${h.L.p.length*rh}" rx="3" fill="#1b1b1f"/>`+T(LX,top-22,h.L.n,'text-anchor="middle" font-size="12" font-weight="700"');
+  h.L.p.forEach(([n,nt],i)=>{const y=top+i*rh;o+=`<rect x="${LX-3}" y="${y-3}" width="6" height="6" fill="#d4a017"/>`+T(LX-20,y+5,n,`text-anchor="end" font-size="13" font-weight="600" fill="${C(nt)}"`)});
+  const used=new Set(h.W.concat(h.D||[]).map(w=>w[1]+'.'+w[2]));
+  h.R.forEach((m,k)=>{const y0=top+ry[k]*rh;o+=`<rect x="${RX-12}" y="${y0-14}" width="24" height="${m.p.length*rh}" rx="3" fill="${m.n==='protoboard'?'#d9dcd5':'#1b1b1f'}"/>`+T(RX+22,y0-20,m.n,'font-size="12" font-weight="700" fill="var(--mut)"');m.p.forEach((n,i)=>{const y=y0+i*rh,u=used.has(k+'.'+i);o+=`<rect x="${RX-3}" y="${y-3}" width="6" height="6" fill="#d4a017"/>`+T(RX+22,y+5,u?n:n+' ×',`font-size="13" font-weight="${u?600:400}" fill="${u?'currentColor':'var(--mut)'}"`)})});
+  const wire=([li,k,pi],dash)=>{const y1=top+li*rh,y2=top+(ry[k]+pi)*rh,c=C(h.L.p[li][1]),mx=(LX+RX)/2;const d=`M${LX+4},${y1} C${mx},${y1} ${mx},${y2} ${RX-4},${y2}`;return `<path d="${d}" fill="none" stroke="var(--panel)" stroke-width="8"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3.6"${dash?' stroke-dasharray="7 6"':''} stroke-linecap="round"/>`};
+  o+=h.W.map(w=>wire(w)).join('')+(h.D||[]).map(w=>wire(w,1)).join('');
+  return `<figure class="card"><svg class="sv" viewBox="0 0 600 ${H}" role="img" aria-label="${h.t}">${o}</svg><figcaption>${h.c}</figcaption></figure>`}).join('');
+ $('#harn').innerHTML=html;
+}
+
+/* ---------- I1: bandeja ---------- */
+{
+ let o=`<rect x="60" y="20" width="520" height="104" rx="6" fill="#eceee9" stroke="#c9ccc4" stroke-dasharray="7 5"/>`;
+ for(let x=80;x<=560;x+=12)for(const y of [34,42,110,118])o+=`<rect x="${x-1.5}" y="${y-1.5}" width="3" height="3" fill="#a9aea5"/>`;
+ for(let x=80;x<=560;x+=12)for(let y=56;y<=98;y+=10)o+=`<rect x="${x-1.5}" y="${y-1.5}" width="3" height="3" fill="#a9aea5"/>`;
+ o+=`<rect x="330" y="62" width="156" height="36" rx="3" fill="#17181c"/><rect x="486" y="70" width="16" height="20" rx="3" fill="#c3c8cf"/>`+T(408,85,'Black Pill','text-anchor="middle" font-size="12" fill="#fff"')+T(320,15,'protoboard 16,5 × 5,5 cm: na bandeja se couber; senão, presa logo atrás dela','text-anchor="middle" font-size="12" fill="var(--mut)"');
+ o+=`<rect x="40" y="144" width="560" height="250" rx="10" fill="#3d424a"/>`;
+ for(let x=60;x<=580;x+=20)for(let y=162;y<=380;y+=20)o+=`<circle cx="${x}" cy="${y}" r="2.3" fill="#5c626b"/>`;
+ o+=T(620,138,'trás','text-anchor="end" font-size="13"')+T(320,418,'frente (lado do braço)','text-anchor="middle" font-size="13"');
+ o+=`<rect x="70" y="166" width="170" height="160" rx="6" fill="#b3261e"/><rect x="92" y="180" width="126" height="100" rx="4" fill="#5a6069"/>`;for(let i=0;i<13;i++)o+=`<line x1="${98+i*9.5}" y1="184" x2="${98+i*9.5}" y2="276" stroke="#737a84" stroke-width="3"/>`;
+ o+=T(155,308,'IBT-2','text-anchor="middle" font-size="14" font-weight="700" fill="#fff"')+`<rect x="82" y="326" width="64" height="16" rx="2" fill="#2f9e44"/><rect x="162" y="326" width="64" height="16" rx="2" fill="#2f9e44"/>`+T(114,338,'M+ M−','text-anchor="middle" font-size="11" fill="#fff" font-weight="700"')+T(194,338,'B+ B−','text-anchor="middle" font-size="11" fill="#fff" font-weight="700"');
+ o+=`<rect x="232" y="318" width="54" height="34" rx="16" fill="#1f2a44"/><rect x="292" y="318" width="54" height="34" rx="16" fill="#1f2a44"/>`+T(354,340,'capacitores nos fios B+ e B−','font-size="12" fill="#fff"');
+ o+=`<rect x="300" y="176" width="270" height="70" rx="4" fill="#23262b"/>`+T(435,206,'passagem dos fios','text-anchor="middle" font-size="11" fill="#fff"')+T(435,224,'e abraçadeiras','text-anchor="middle" font-size="11" fill="#fff"');
+ o+=`<path d="M502,80 C560,80 600,60 630,40" fill="none" stroke="#9aa0a8" stroke-width="5"/>`+T(632,30,'USB-C → notebook','text-anchor="end" font-size="12" fill="var(--mut)"');
+ $('#tray').innerHTML=o;
+}
+
+/* ---------- I3: LED ---------- */
+{
+ const PAT={parado:[[120,1],[880,0]],calibra:[[70,1],[70,0]],armado:[[250,1],[250,0]],equilibra:[[1000,1]],manual:[[100,1],[100,0]]};
+ const DESC={parado:'<b>Uma piscada curta por segundo: PARADO.</b> É o estado ao ligar.',calibra:'<b>Piscando rápido: CALIBRA.</b> Deixe o pêndulo parado.',armado:'<b>Piscando médio: ARMADO.</b> Leve o braço até a vertical.',equilibra:'<b>Aceso: EQUILIBRA.</b>',manual:'<b>Piscando a 5 Hz: MANUAL</b>, o ensaio do motor (I4).'};
+ const FAL=['inclinação acima de 20°','roda acima de 2000 rpm','MPU6050 sem resposta','sem tensão (fonte fraca ou mau contato)','sobretensão (energia da frenagem)','motor travado (corrente no limite por 1 s)'];
+ let st='parado',n=1,t0=performance.now();
+ const pat=()=>st==='falha'?[...Array(n)].flatMap(()=>[[180,1],[320,0]]).concat([[3000-500*n,0]]):PAT[st];
+ const onAt=ms=>{const p=pat(),tot=p.reduce((a,x)=>a+x[0],0);let r=((ms%tot)+tot)%tot;for(const [d,v] of p){if(r<d)return v;r-=d}return 0};
+ function base(){
+  let o=`<defs><radialGradient id="ledG"><stop offset="0" stop-color="#9fd3ff" stop-opacity=".95"/><stop offset="1" stop-color="#9fd3ff" stop-opacity="0"/></radialGradient></defs><rect x="20" y="14" width="200" height="74" rx="6" fill="#1f3fae"/><circle id="ledGlow" cx="90" cy="51" r="30" fill="url(#ledG)"/><rect id="ledDot" x="82" y="43" width="16" height="16" rx="2" fill="#3b5aa8" stroke="#0f1d4d"/>`+T(110,56,'LED PC13','font-size="13" fill="#fff"');
+  o+=T(240,30,'3 s do padrão:','font-size="12" fill="var(--mut)"')+`<rect x="240" y="40" width="260" height="22" rx="3" fill="var(--panel2)"/>`;
+  const p=pat(),tot=p.reduce((a,x)=>a+x[0],0);let tt=0;while(tt<3000){for(const [d,v] of p){if(v&&tt<3000)o+=`<rect x="${240+tt/3000*260}" y="40" width="${Math.max(1.5,Math.min(d,3000-tt)/3000*260)}" height="22" fill="#3fa2f0"/>`;tt+=d;if(tt>=3000)break}if(tot<=0)break}
+  for(let s=0;s<=3;s++)o+=T(240+s*260/3,80,s+' s','text-anchor="middle" font-size="11" fill="var(--mut)"');
+  o+=T(240,110,st==='falha'?`falha ${n}: ${FAL[n-1]}`:'','font-size="13" font-weight="600"');
+  $('#led').innerHTML=o;
+  $('#ledCap').innerHTML=st==='falha'?`<b>${n} piscada${n>1?'s':''} a cada 3 s: FALHA ${n}</b>, ${FAL[n-1]}.`:DESC[st];
+ }
+ function tick(now){if(vis.led){const v=RM?1:onAt(now-t0),d=$('#ledDot'),g=$('#ledGlow');if(d){d.setAttribute('fill',v?'#cfe9ff':'#3b5aa8');g.setAttribute('opacity',v?1:0)}}requestAnimationFrame(tick)}
+ for(const b of $$('#ledTabs button'))b.addEventListener('click',()=>{st=b.dataset.l;t0=performance.now();for(const x of $$('#ledTabs button'))x.setAttribute('aria-pressed',x===b);$('#falhaSel').hidden=st!=='falha';base()});
+ $('#fN').addEventListener('change',()=>{n=+$('#fN').value;t0=performance.now();base()});
+ base();ioVis.observe($('#led'));requestAnimationFrame(tick);
+}
+
+/* ---------- I3: encoder ---------- */
+{
+ const Pp=56,XA=170,VW=560;let sp=1.25,s=0,cnt=0,inv=0,hist=[],prev=null,target=null,dir=1,start=0,lastT=0,acc=0,c0=0;
+ const ORDER=[0,2,3,1];
+ const bit=x=>{let f=((x/Pp-s)%1+1)%1;return f<0.5?1:0};
+ const state=()=>(bit(XA)<<1)|bit(XA+sp*Pp);
+ function stepTo(ns){const st=state();if(prev!==null&&st!==prev){const dlt=(ORDER.indexOf(st)-ORDER.indexOf(prev)+4)%4;if(dlt===1)cnt++;else if(dlt===3)cnt--;else inv++}prev=st}
+ function advance(ds){const n=Math.max(1,Math.ceil(Math.abs(ds)/0.01));for(let i=0;i<n;i++){s+=ds/n;stepTo();acc+=Math.abs(ds/n);if(acc>=0.025){acc=0;const st=state();hist.push([st>>1,st&1]);if(hist.length>320)hist.shift()}}}
+ function draw(){
+  let o='';
+  const off=((s*Pp)%Pp+Pp)%Pp;
+  o+=`<rect x="0" y="78" width="${VW}" height="16" fill="#f08c2e"/>`;
+  for(let x=-Pp+off;x<VW;x+=Pp)o+=`<rect x="${x}" y="50" width="${Pp/2}" height="30" fill="#f08c2e" stroke="#b8661c"/>`;
+  const sx=[XA,XA+sp*Pp],sv=[bit(XA),bit(XA+sp*Pp)];
+  ['A','B'].forEach((n,i)=>{const x=sx[i];o+=`<rect x="${x-9}" y="30" width="18" height="16" rx="2" fill="#1b1b1f"/><rect x="${x-9}" y="98" width="18" height="16" rx="2" fill="#1b1b1f"/><line x1="${x}" y1="46" x2="${x}" y2="98" stroke="#e03131" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/><rect x="${x+12}" y="31" width="13" height="13" rx="2" fill="${sv[i]?(i?'var(--npb3)':'var(--npa15)'):'var(--panel2)'}" stroke="var(--mut)"/>`+T(x,24,'sensor '+n,`text-anchor="middle" font-size="13" font-weight="700" fill="${i?'var(--npb3)':'var(--npa15)'}"`)});
+  o+=T(XA+sp*Pp/2,132,`${String(sp).replace('.',',')} dente`,'text-anchor="middle" font-size="12" fill="var(--mut)"')+`<path d="M${XA},124 L${XA+sp*Pp},124" stroke="var(--mut)" stroke-width="1.5"/>`;
+  const wave=(k,y0,col,lab)=>{let d='';hist.forEach((h,i)=>{const x=40+i*1.5,y=y0+(h[k]?0:22);d+=(i?` L${x},${hist[i-1][k]===h[k]?y:y0+(hist[i-1][k]?0:22)} L${x},${y}`:`M${x},${y}`)});return T(30,y0+16,lab,`text-anchor="end" font-size="13" font-weight="700" fill="${col}"`)+`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/>`};
+  o+=wave(0,154,'var(--npa15)','A')+wave(1,196,'var(--npb3)','B');
+  o+=T(40,262,`contagem: ${cnt}`,'font-size="22" font-weight="700"')+T(300,262,`dentes: ${Math.round(Math.abs(s-start))} de 40`,'font-size="15"')+T(40,292,`transições inválidas: ${inv}`,`font-size="14" fill="${inv?'var(--warn)':'var(--mut)'}"`);
+  $('#enc').innerHTML=o;
+ }
+ function done(){const d=cnt-c0;const okq=Math.abs(sp-1.25)<1e-6||Math.abs(sp-1.125)<1e-6;$('#encCap').innerHTML=okq?(cnt===0?'<b style="color:var(--ok)">✓ Voltou ao valor inicial (0)</b>: é o teste do I3, volte a roda e a contagem volta.':`<b style="color:var(--ok)">✓ ${d>0?'+':''}${d} contagens nesta volta</b> (40 dentes × 4 bordas); total ${cnt}.${sp===1.125?' Funciona, mas as bordas ficam perto demais: qualquer ruído vira erro.':''}`):`<b style="color:var(--warn)">✗ ${inv} transições inválidas</b>: as bordas de A e B chegam juntas e o contador não sabe o sentido. Na prática dá 40, 80 ou vai e volta. Deslize um sensor alguns décimos de milímetro.`}
+ function loop(now){if(target!==null){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const rem=target-s,stepS=Math.sign(rem)*Math.min(Math.abs(rem),4*dt);advance(stepS);draw();if(Math.abs(target-s)<1e-9){s=target;target=null;done();return}requestAnimationFrame(loop)}}
+ function turn(d){if(target!==null)return;dir=d;start=s;c0=cnt;if(RM){advance(40*d);draw();done();return}target=s+40*d;lastT=performance.now();$('#encCap').textContent='Girando…';requestAnimationFrame(loop)}
+ $('#encTurn').addEventListener('click',()=>turn(1));$('#encRev').addEventListener('click',()=>turn(-1));
+ $('#encSp').addEventListener('change',()=>{if(target!==null)target=null;sp=parseFloat($('#encSp').value);cnt=0;inv=0;hist=[];prev=null;s=0;start=0;draw();$('#encCap').innerHTML='Toque em ▶ 1 volta.'});
+ advance(1.2);cnt=0;inv=0;start=s;draw();$('#encCap').innerHTML='Toque em ▶ 1 volta: o contador tem que chegar a 160. Depois ◀ 1 volta: volta a 0.';
+}
+
+/* ---------- tabela mestre ---------- */
+{
+ const M=[
+  ['Potência','fonte V+','borne B+ do IBT-2','14 AWG vermelho, direto (sem fusível)'],['Potência','fonte V−','borne B− do IBT-2','14 AWG preto, direto'],
+  ['Capacitores','2 × 4700 µF / 35 V: perna longa (+)','fio B+, a ≤ 5 cm do borne','emenda soldada e isolada'],['Capacitores','2 × 4700 µF: perna curta (faixa “−”)','fio B−, a ≤ 5 cm do borne','emenda soldada e isolada'],['Capacitores','100 nF (“104”), se tiver','entre os fios B+ e B−, junto dos eletrolíticos','sem polaridade'],
+  ['Medida','fio B+, junto dos capacitores','R1 10 kΩ soldado no fio','perna curta, no termo-retrátil'],['Medida','outra perna do R1','T22 · nó do A4 (fileira 23 da esquerda)','22–24 AWG, etiqueta “B+ via R1”'],
+  ['Motor','motor + (marca vermelha)','IBT-2 M+','14 AWG vermelho, trançado'],['Motor','motor −','IBT-2 M−','14 AWG preto, trançado'],
+  ['Black Pill','conector USB-C','USB do notebook','alimentação e telemetria'],
+  ['IBT-2','T17 · fileira do B0','IBT-2 RPWM (pino 1)','sinal'],['IBT-2','T18 · fileira do B1','IBT-2 LPWM (pino 2)','sinal'],['IBT-2','T19 · fileira do B10','IBT-2 R_EN (3) e L_EN (4)','sinal, dividido em dois'],['IBT-2','T20 · fileira do 3V3 (esquerda)','IBT-2 VCC (7)','3V3'],['IBT-2','T21 · trilho − da esquerda','IBT-2 GND (8)','GND da lógica: único fio entre lógica e potência'],['IBT-2','—','IBT-2 R_IS (5) e L_IS (6)','sem ligar'],
+  ['MPU6050','T9 · trilho + da direita','GY-521 VCC','trançado com os outros 3'],['MPU6050','T10 · trilho − da direita','GY-521 GND','trançado'],['MPU6050','T11 · fileira do B6','GY-521 SCL','trançado'],['MPU6050','T12 · fileira do B7','GY-521 SDA','trançado'],['MPU6050','—','XDA, XCL, AD0, INT','sem ligar'],
+  ['Sensores','T13 · trilho + da direita','VCC do sensor A e do B','dividido na ponta'],['Sensores','T14 · trilho − da direita','GND do sensor A e do B','dividido na ponta'],['Sensores','T15 · fileira do A15','D0 do sensor A','sinal'],['Sensores','T16 · fileira do B3','D0 do sensor B','sinal'],['Sensores','—','A0 dos dois','sem ligar'],
+  ];
+ $('#master tbody').innerHTML=M.map((r,i)=>`<tr><td><input type="checkbox" data-k="ms-${i}" aria-label="linha ${i+1} conferida"></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+}
+
+/* ---------- problemas ---------- */
+{
+ const PR=[['gravação falha','DIO e CLK trocados; GND do ST-Link solto','conferir os 3 fios do SWD; segurar NRST e soltar quando a gravação começar; no Windows, driver do ST-Link'],['porta USB não aparece no PC','firmware antigo (sem USB); cabo só de carga; cristal não partiu','gravar o firmware novo; trocar o cabo; se o cristal não partir, o USB não funciona: veja o LED (I3)'],['nada aparece no terminal','porta errada','ls /dev/ttyACM* (Linux) ou Gerenciador de Dispositivos (Windows); digitar diag'],['relógio INTERNO no diag','o cristal não partiu','o controle funciona, mas sem USB; anotar no relatório'],['Black Pill reinicia quando o motor parte','terra da lógica com mau contato; fio B− frouxo','apertar o borne B− e o T21; fios do motor longe da Black Pill'],['fonte desliga ou falha 5 ao frear','energia da frenagem sem para onde ir','conferir os capacitores (polaridade e solda); limitar a inversão do PWM'],['capacitor esquenta ou estufa','invertido ou de tensão baixa','desligar já; faixa “−” no fio preto, 25 V ou mais'],['erros_i2c sobe com o braço parado','mau contato no chicote do MPU6050 ou jumper frouxo','refazer emenda; apertar T9 a T12'],['erros_i2c sobe com o motor','ruído do motor','capacitores do M5; fios trançados e afastados; I2C mais curto'],['40 ou 80 contagens por volta','sensores fora de quadratura','deslizar um sensor alguns décimos de milímetro'],['algo funciona e para quando o braço mexe','jumper solto na protoboard','fita por cima dos jumpers; abraçadeira nos chicotes'],['motor parado com PWM presente','IBT-2 não aceita 3,3 V no VCC','só nesse caso: T20 no furo livre da fileira do 5V da esquerda (5 V do USB)'],['motor parado e sem PWM/EN no IBT-2','T17 a T19 numa fileira errada','conferir pela tabela mestre; PB10 tem que subir no m'],['vbus ≈ 0','T22 fora do nó do A4, ou R1 solto','continuidade do B+ ao nó do A4 (≈ 10 kΩ, fonte fora da tomada)'],['falha 4','fonte fraca ou mau contato','bornes apertados; fonte de 10 A ou mais']];
+ $('#probs').innerHTML=PR.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+
+/* ---------- IBT-2: onde vai cada terminal ---------- */
+{
+ const HP=['RPWM','LPWM','R_EN','L_EN','R_IS','L_IS','VCC','GND'];
+ const HD=[['T17 → fileira do B0 (esquerda)','PB0'],['T18 → fileira do B1 (esquerda)','PB1'],['T19 → fileira do B10 (esquerda), junto com L_EN','PB10'],['T19 → fileira do B10 (esquerda), junto com R_EN','PB10'],['sem ligar','—'],['sem ligar','—'],['T20 → fileira do 3V3 (esquerda)','3V3'],['T21 → trilho − da esquerda','GND']];
+ const hx=i=>335+i*32, hy=i=>420+(7-i)*17;
+ const S=[ // [titulo, texto]
+  ['B+ (borne de potência)','<b>B+</b> ← fio vermelho 14 AWG direto do <b>V+ da fonte</b>. Um fio só no borne, bem apertado.'],
+  ['B− (borne de potência)','<b>B−</b> ← fio preto 14 AWG direto do <b>V− da fonte</b>. É o fio que nunca pode soltar com a fonte ligada.'],
+  ['capacitores','<b>2 × 4700 µF</b> (e o 100 nF) soldados entre os fios B+ e B−, a ≤ 5 cm dos bornes: perna longa no vermelho, faixa “−” no preto.'],
+  ['R1 da medida','<b>R1 10 kΩ</b> soldado no fio vermelho; o fio fino dele vai ao <b>nó do A4</b> da protoboard (T22).'],
+  ['M+ (borne do motor)','<b>M+</b> → terminal do motor com a <b>marca vermelha</b>, fio vermelho 14 AWG trançado.'],
+  ['M− (borne do motor)','<b>M−</b> → o outro terminal do motor, fio preto 14 AWG trançado com o M+.']]
+  .concat(HP.map((p,i)=>[p,`Pino ${i+1} do conector, <b>${p}</b> → ${HD[i][1]==='—'?'<b>sem ligar</b> (fica livre)':'<b>'+HD[i][0]+'</b>'}.`+(i===6?' Nunca no 5V.':'')+(i===2||i===3?' Os dois EN recebem o mesmo fio, dividido em dois na ponta.':'')]));
+ const wr=(d,c,w,dash)=>`<path d="${d}" fill="none" stroke="var(--panel)" stroke-width="${w+4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="6 5"':''}/>`;
+ let cur=-1;
+ function draw(){
+  const g=(i,inner)=>`<g class="ib" data-i="${i}"${cur>=0&&cur!==i?' opacity="0.13"':''}>${inner}</g>`;
+  let o='';
+  // placa
+  o+=`<rect x="300" y="120" width="300" height="262" rx="8" fill="#b3261e"/><rect x="360" y="140" width="180" height="150" rx="4" fill="#5a6069"/>`;
+  for(let i=0;i<17;i++)o+=`<line x1="${368+i*10}" y1="146" x2="${368+i*10}" y2="284" stroke="#737a84" stroke-width="3"/>`;
+  o+=T(450,312,'IBT-2 (BTS7960)','text-anchor="middle" font-size="15" font-weight="700" fill="#fff"');
+  // bornes
+  for(const [x,y,n] of [[300,180,'B+'],[300,240,'B−'],[570,180,'M+'],[570,240,'M−']])o+=`<rect x="${x}" y="${y-20}" width="30" height="40" rx="3" fill="#2f9e44"/><circle cx="${x+15}" cy="${y}" r="9" fill="#c7ccd3" stroke="#7e858e"/>`+T(x<400?x+40:x-10,y+5,n,`${x<400?'':'text-anchor="end" '}font-size="15" font-weight="700" fill="#fff"`);
+  // conector 8 pinos
+  o+=`<rect x="320" y="362" width="254" height="18" rx="2" fill="#1b1b1f"/>`;
+  HP.forEach((p,i)=>{o+=`<rect x="${hx(i)-3}" y="380" width="6" height="14" fill="#d4a017"/>`+T(hx(i)+4,356,p,`font-size="11" font-weight="700" fill="#fff" transform="rotate(-90 ${hx(i)+4} 356)"`)+T(hx(i),408,String(i+1),'text-anchor="middle" font-size="10" fill="var(--mut)"')});
+  // potencia
+  o+=g(0,wr('M40,180 L300,180','var(--nbp)',7)+T(40,168,'V+ da fonte','font-size="13"'));
+  o+=g(1,wr('M40,240 L300,240','var(--ngnd)',7)+T(40,262,'V− da fonte','font-size="13"'));
+  let cap='';for(const cx of [190,236])cap+=`<line x1="${cx}" y1="180" x2="${cx}" y2="240" stroke="#6b7079" stroke-width="2.5"/><circle cx="${cx}" cy="210" r="17" fill="#1f2a44"/><path d="M${cx-15},218 A17,17 0 0 0 ${cx+15},218 Z" fill="#d9dee6"/>`;
+  cap+=`<line x1="272" y1="180" x2="272" y2="240" stroke="#6b7079" stroke-width="2"/><ellipse cx="272" cy="210" rx="7" ry="9" fill="#d4862f"/>`+T(213,296,'2 × 4700 µF + 100 nF','text-anchor="middle" font-size="12"')+T(213,312,'faixa “−” no preto','text-anchor="middle" font-size="12" font-weight="700"');
+  o+=g(2,cap);
+  o+=g(3,wr('M150,180 L150,150','var(--nbp)',2.5)+`<rect x="144" y="120" width="12" height="28" rx="5" fill="#e8d3a8" stroke="#b89c6a"/>`+wr('M150,120 L150,96 L40,96','var(--na4)',2.5)+T(162,140,'R1 10 kΩ','font-size="12" font-weight="700"')+T(40,88,'→ T22 · nó do A4','font-size="12"'));
+  // motor
+  o+=`<rect x="760" y="150" width="140" height="120" rx="14" fill="#c9cdd3" stroke="#8a9099"/><rect x="900" y="200" width="40" height="20" fill="#a0a6ae"/><circle cx="740" cy="180" r="7" fill="#d62828"/>`+T(830,292,'motor 775','text-anchor="middle" font-size="14" font-weight="700"')+T(740,166,'marca vermelha','text-anchor="middle" font-size="11"');
+  o+=g(4,wr('M600,180 L752,180','var(--nbp)',6));
+  o+=g(5,wr('M600,240 L752,240','var(--ngnd)',6));
+  o+=`<rect x="748" y="172" width="12" height="16" fill="#d4a017"/><rect x="748" y="232" width="12" height="16" fill="#d4a017"/>`;
+  // sinais
+  HP.forEach((p,i)=>{const [txt,net]=HD[i],x=hx(i),y=hy(i);
+   if(net==='—')o+=g(6+i,T(x,y+4,'×','text-anchor="middle" font-size="16" font-weight="700" fill="var(--mut)"')+`<line x1="${x}" y1="396" x2="${x}" y2="${y-10}" stroke="var(--mut)" stroke-dasharray="3 4"/>`+T(640,y+4,`${p}: ${txt}`,'font-size="12" fill="var(--mut)"'));
+   else o+=g(6+i,wr(`M${x},394 L${x},${y} L630,${y}`,C(net),2.6)+`<circle cx="630" cy="${y}" r="3.5" fill="${C(net)}"/>`+T(640,y+4,`${p}: ${txt}`,`font-size="12" font-weight="600" fill="${C(net)}"`));});
+  if(cur>=0){const hl={0:[300,180],1:[300,240],2:[213,210],3:[150,134],4:[600,180],5:[600,240]};const P=cur<6?hl[cur]:[hx(cur-6),387];o+=`<circle cx="${P[0]+(cur<2?15:cur>3&&cur<6?-15:0)}" cy="${P[1]}" r="${cur===2?40:16}" fill="none" stroke="#e0570f" stroke-width="3"/>`}
+  $('#ibt2').innerHTML=o;
+ }
+ const cap=i=>{$('#ibCap').innerHTML=`<span class="muted">${i+1} de ${S.length} · ${S[i][0]}:</span> ${S[i][1]}`};
+ let tm=null;
+ const go=i=>{cur=(i+S.length)%S.length;cap(cur);draw()};
+ $('#ibNext').addEventListener('click',()=>{clearTimeout(tm);go(cur+1)});
+ $('#ibPrev').addEventListener('click',()=>{clearTimeout(tm);go(cur<0?0:cur-1)});
+ $('#ibPlay').addEventListener('click',()=>{clearTimeout(tm);let i=0;const st=()=>{go(i);i++;if(i<S.length)tm=setTimeout(st,RM?400:2200);else tm=setTimeout(()=>{cur=-1;draw();$('#ibCap').innerHTML='Todos os terminais. Use ◀ ▶ para ver um de cada vez.'},2200)};st()});
+ $('#ibt2tab tbody').innerHTML=[['B+','fio vermelho 14 AWG do V+ da fonte','potência'],['B−','fio preto 14 AWG do V− da fonte','potência'],['M+','motor, terminal da marca vermelha','motor'],['M−','motor, outro terminal','motor']].concat(HP.map((p,i)=>[`${i+1} · ${p}`,HD[i][0],HD[i][1]==='—'?'—':'sinal'])).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ $('#ibCap').innerHTML='Todos os terminais. Use ▶ Animar ou ◀ ▶ para ver um de cada vez.';
+ draw();
+}
+
+$('#resetAll').addEventListener('click',()=>{saved={};save();for(const c of $$('input[type=checkbox][data-k]'))c.checked=false;progress()});
+bindChecks();
+}
+</script>
+</body>
+</html>

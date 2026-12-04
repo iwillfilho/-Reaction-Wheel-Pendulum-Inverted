@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAD 3D · Pêndulo de roda de reação</title>
+<meta name="description" content="Montagem do pêndulo de roda de reação em 3D, gerada do OpenSCAD paramétrico do repositório: peças, pilha do pivô, impressão e fixadores.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">CAD · OpenSCAD paramétrico · rwp/cad</div>
+    <h1>A montagem, <em>peça por peça</em></h1>
+    <p class="lede">Cada peça foi exportada do OpenSCAD do repositório no lugar em que é montada. As dimensões da roda e do braço saem do dimensionamento em <span class="mono">sim/sizing.py</span>, e <span class="mono">cad/folgas.py</span> confere cerca de 40 folgas antes de imprimir.</p>
+    <nav class="toc" aria-label="Nesta página">
+      <a href="#montagem3d">01 Montagem</a><a href="#pivo">02 Pivô</a><a href="#impressao">03 Impressão</a><a href="#fixadores">04 Fixadores</a>
+    </nav>
+  </header>
+
+  <section id="montagem3d" aria-label="Montagem 3D" style="padding-top:18px">
+    <div class="cadlab">
+      <div class="cadview" id="cadview">
+        <div class="loading" id="cad-loading">carregando peças…</div>
+        <div class="bar" role="group" aria-label="Câmera">
+          <button class="chipbtn" data-cam="geral">Geral</button><button class="chipbtn" data-cam="frente">Frente</button><button class="chipbtn" data-cam="lado">Lado</button><button class="chipbtn" data-cam="pivo">Pivô</button><button class="chipbtn" data-cam="eletronica">Eletrônica</button>
+        </div>
+        <div class="info" id="cinfo" hidden>
+          <button class="x" id="cinfo-x" aria-label="Fechar">×</button>
+          <div class="eyebrow" id="cinfo-g"></div>
+          <h4 id="cinfo-n"></h4>
+          <div class="spec" id="cinfo-s"></div>
+          <div class="links" id="cinfo-l"></div>
+        </div>
+        <div class="hint">arraste: girar · botão direito: mover · clique numa peça</div>
+      </div>
+      <aside class="cadpanel" aria-label="Controles da montagem">
+        <div class="pgroup">
+          <h3>Movimento</h3>
+          <div class="field"><label for="c-theta">Inclinação do braço</label><output id="co-theta"></output><input type="range" id="c-theta" min="-25" max="25" step="0.5" value="0"></div>
+          <div class="btns" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <button class="btn" id="c-anim" aria-pressed="false">▶ Batente a batente</button>
+            <button class="btn" id="c-spin" aria-pressed="false">Girar a roda</button>
+          </div>
+        </div>
+        <div class="pgroup">
+          <h3>Vista</h3>
+          <div class="field"><label for="c-exp">Vista explodida</label><output id="co-exp"></output><input type="range" id="c-exp" min="0" max="1" step="0.01" value="0"></div>
+          <label class="check"><input type="checkbox" id="c-cut"> Corte no plano do braço</label>
+          <label class="check"><input type="checkbox" id="c-lbl"> Rótulos</label>
+        </div>
+        <div class="pgroup">
+          <h3>Peças</h3>
+          <div class="tree" id="tree"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="pivo" aria-labelledby="t-pivo">
+    <div class="sec-head">
+      <div><div class="eyebrow">02 · Pivô</div><h2 id="t-pivo">O que vai na barra de 8 mm, da frente para trás</h2></div>
+      <p class="prose muted">A barra entra pela frente e atravessa, nesta ordem, o suporte da frente, um colar, o braço com os dois 608-ZZ, o outro colar e o suporte de trás. Os colares encostam no anel interno dos rolamentos com a folga de uma folha de papel: seguram o braço no lugar sem frear o giro. Em laranja o que gira com o braço.</p>
+    </div>
+    <div class="card"><div class="stack" id="stack"></div></div>
+  </section>
+
+  <section class="block" id="impressao" aria-labelledby="t-imp">
+    <div class="sec-head">
+      <div><div class="eyebrow">03 · Impressão</div><h2 id="t-imp">Seis peças, nenhuma com suporte</h2></div>
+      <p class="prose muted">Camada de 0,2 mm. Massa prevista calculada dos STL (<span class="mono">cad/massas.py</span>); uma diferença de até 15 % na balança é normal. A roda é a peça crítica: gira até 2000 rpm com 12 parafusos M8 na borda.</p>
+    </div>
+    <div class="dlbar">
+      <div class="dlstats" id="dlstats"></div>
+      <div class="dlbtns"><a class="btn primary" href="/docs/montagem_fisica.pdf" target="_blank" rel="noopener">Guia de montagem (PDF)</a><a class="btn" href="/docs/relatorio.pdf" target="_blank" rel="noopener">Relatório (PDF)</a></div>
+    </div>
+    <div class="pcards" id="pcards"></div>
+  </section>
+
+  <section class="block" id="fixadores" aria-labelledby="t-fix">
+    <div class="sec-head">
+      <div><div class="eyebrow">04 · Fixadores</div><h2 id="t-fix">Parafusos e insertos, por lugar de uso</h2></div>
+      <p class="prose muted">Os comprimentos importam: M8 mais compridos que 16 mm batem no braço e M4 mais compridos que 8 mm tocam o enrolamento do motor. A coluna "Tarefa" é a do guia de montagem.</p>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-hw"><thead><tr><th>Item</th><th class="num">Qtd.</th><th>Onde vai</th><th>Tarefa</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/cad-page.js"></script>
+</body>
+</html>

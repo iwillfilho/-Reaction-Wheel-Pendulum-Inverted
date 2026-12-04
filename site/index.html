@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pêndulo de roda de reação · Sistemas de Controle</title>
+<meta name="description" content="Pêndulo invertido por roda de reação com Black Pill STM32F411: simulação, modelagem, leis LQR, LQI e PID, CAD, montagem e materiais.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <section class="intro" aria-labelledby="t-main">
+    <div>
+      <div class="eyebrow">Sistemas de Controle · Trabalho de SEC · 2026</div>
+      <h1 id="t-main">Pêndulo invertido por <em>roda de reação</em></h1>
+      <p class="lede">Um braço gira livre num pivô; no topo, um motor 775 acelera uma roda pesada e a reação do torque mantém o braço em pé. Controle a 1 kHz numa Black Pill STM32F411, com três leis para o equilíbrio: LQR com auto-ajuste, LQI e PID. Este site reúne a simulação do firmware, o modelo, o CAD, a montagem e os materiais do grupo.</p>
+      <div class="dlbtns" style="margin-top:18px"><a class="btn primary" href="simulacao.html">Abrir a simulação</a><a class="btn" href="/docs/relatorio.pdf" target="_blank" rel="noopener">Relatório (PDF)</a><a class="btn" href="/docs/montagem_fisica.pdf" target="_blank" rel="noopener">Guia de montagem (PDF)</a><a class="btn" href="/docs/parte_eletrica.html" target="_blank" rel="noopener">Guia da parte elétrica</a></div>
+    </div>
+    <div class="figs" aria-label="Números do projeto" id="figs"></div>
+  </section>
+
+  <div class="home-cards">
+    <a class="hcard" href="simulacao.html"><span class="n">01</span><h3>Simulação</h3><p>Planta não linear e o firmware da Black Pill a 1 kHz, em 3D: calibração, equilíbrio, falhas e as três leis.</p><span class="go">abrir →</span></a>
+    <a class="hcard" href="bancada.html"><span class="n">02</span><h3>Bancada ao vivo</h3><p>A Black Pill pelo USB-C no navegador: checagem dos módulos, telemetria em gráficos e no 3D, comandos e gravação.</p><span class="go">abrir →</span></a>
+    <a class="hcard" href="modelagem.html"><span class="n">03</span><h3>Modelagem</h3><p>Euler-Lagrange, parâmetros a partir das medidas, linearização, motor, LQR, LQI, PID e a comparação.</p><span class="go">abrir →</span></a>
+    <a class="hcard" href="cad.html"><span class="n">04</span><h3>CAD 3D</h3><p>A montagem do OpenSCAD paramétrico peça por peça, a pilha do pivô e os arquivos de impressão.</p><span class="go">abrir →</span></a>
+    <a class="hcard" href="montagem.html"><span class="n">05</span><h3>Montagem</h3><p>As trilhas mecânica, elétrica e de integração do guia, com tempos, dependências e aceite.</p><span class="go">abrir →</span></a>
+    <a class="hcard" href="materiais.html"><span class="n">06</span><h3>Materiais</h3><p>Planilha do grupo ao vivo, lista do projeto, componentes e a pinagem da Black Pill.</p><span class="go">abrir →</span></a>
+  </div>
+
+  <section class="block" aria-labelledby="t-st">
+    <div class="sec-head">
+      <div><div class="eyebrow">Situação</div><h2 id="t-st">Onde o projeto está</h2></div>
+      <p class="prose muted">Compras lidas da planilha agora. O código do repositório é conferido por testes: a física e o controle em Python, e o firmware em C contra a referência em Python.</p>
+    </div>
+    <div class="status-row">
+      <div class="stat"><span class="eyebrow">compras</span><b class="big" id="h-bought">—</b><div class="progress"><i id="h-prog" style="width:0"></i></div><small id="h-total"></small></div>
+      <div class="stat"><span class="eyebrow">montagem</span><b class="big" id="h-tar">22 tarefas</b><small id="h-tar-t"></small></div>
+      <div class="stat"><span class="eyebrow">testes do repositório</span><b class="big">50 + 30</b><small>pytest (modelo e controle) e pio test (firmware, as três leis)</small></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="t-img">
+    <div class="sec-head">
+      <div><div class="eyebrow">Montagem</div><h2 id="t-img">Renderização do OpenSCAD</h2></div>
+      <p class="prose muted">Base com os suportes do pivô, batentes a ±25° e bandeja da eletrônica; braço com o motor 775 a 96 mm do pivô; roda de 116 mm com 12 parafusos M8 e o anel dentado do encoder; proteção de policarbonato na frente.</p>
+    </div>
+    <div class="grid2">
+      <a class="hero-img" href="cad.html"><img src="/cad/vistas/montagem_0graus_iso.png" alt="Montagem completa, em pé"></a>
+      <div class="grid2" style="grid-template-columns:1fr">
+        <a class="hero-img" href="cad.html"><img src="/cad/vistas/montagem_25graus_frente.png" alt="Braço encostado no batente, vista de frente" loading="lazy"></a>
+        <a class="hero-img" href="cad.html"><img src="/cad/vistas/montagem_lado.png" alt="Montagem vista de lado" loading="lazy"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="t-eq">
+    <div class="sec-head">
+      <div><div class="eyebrow">Equipe</div><h2 id="t-eq">Integrantes</h2></div>
+      <p class="prose muted">Em ordem alfabética.</p>
+    </div>
+    <div class="team" id="team"></div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/home.js"></script>
+</body>
+</html>

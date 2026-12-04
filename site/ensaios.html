@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ensaios · Pêndulo de roda de reação</title>
+<meta name="description" content="Roteiros de ensaio da bancada pelo navegador: motor em malha aberta, monitor da fonte, encoder, diagnóstico e equilíbrio com PID, LQR e LQI, com resumo e CSV de cada ensaio.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Bancada · ensaios</div>
+    <h1>Ensaios <em>da bancada</em></h1>
+    <p class="lede">Roteiros prontos que falam com a Black Pill pelo USB-C: cada um manda os comandos na ordem certa, para o motor no fim, grava toda a telemetria e deixa um resumo com o CSV do ensaio. Sem a placa, os mesmos roteiros rodam no simulador.</p>
+  </header>
+
+  <section class="conn" aria-label="Conexão">
+    <div class="seg" role="group" aria-label="Fonte dos dados" id="seg-fonte">
+      <button data-v="placa">Placa (USB-C)</button><button data-v="sim">Simulação</button>
+    </div>
+    <div class="conn-status off" id="conn-status" aria-live="polite">
+      <span class="dot"></span>
+      <div><b id="conn-nome">Desconectada</b><small id="conn-det">conecte a Black Pill pelo USB-C</small></div>
+    </div>
+    <div class="conn-acts">
+      <span class="conn-taxa mono" id="conn-taxa"></span>
+      <button class="btn primary" id="b-conectar">Conectar</button>
+    </div>
+    <button class="btn-stop" id="b-parar" title="Interrompe o ensaio e manda s">PARAR<small>barra de espaço</small></button>
+  </section>
+  <p class="conn-nota" id="sem-serial" hidden>Este navegador não acessa a porta serial. Para conectar a placa, abra a página no Chrome, no Edge ou no Chromium; a simulação funciona em qualquer navegador.</p>
+
+  <section class="lab ens" aria-label="Ensaios">
+    <div>
+      <div class="ens-now" id="agora" aria-live="polite">
+        <div><span>Estado</span><b id="r-est">—</b></div>
+        <div><span>Fonte</span><b id="r-vb">—</b></div>
+        <div><span>Motor</span><b id="r-u">—</b></div>
+        <div><span>Roda</span><b id="r-rpm">—</b></div>
+        <div><span>Encoder</span><b id="r-enc">—</b></div>
+        <div><span>θ</span><b id="r-th">—</b></div>
+        <div><span>Lei</span><b id="r-lei">—</b></div>
+        <div><span>Ensaio</span><b id="r-ens">nenhum</b></div>
+      </div>
+      <div class="charts">
+        <div class="chart"><header><b>Tensão da fonte</b><span id="c-vb">—</span></header><canvas id="cv-vb"></canvas><div class="legend"><span><i style="background:var(--ok)"></i>medida no A4</span><span><i style="background:var(--crit)"></i>falhas 9 V e 16,5 V</span></div></div>
+        <div class="chart"><header><b>Tensão no motor</b><span id="c-u">—</span></header><canvas id="cv-u"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>u (V)</span><span><i style="background:var(--warn)"></i>±95 % de 12 V</span></div></div>
+        <div class="chart"><header><b>Rotação da roda</b><span id="c-rpm">—</span></header><canvas id="cv-rpm"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>rpm</span><span><i style="background:var(--crit)"></i>falha 2000 rpm</span></div></div>
+        <div class="chart"><header><b>Inclinação do braço</b><span id="c-th">—</span></header><canvas id="cv-th"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>θ estimado</span><span><i style="background:var(--crit)"></i>corte 20°</span></div></div>
+      </div>
+
+      <div class="card ens-res">
+        <header class="ens-res-head"><h3>Resultados</h3><span class="pnote" id="res-n">nenhum ensaio nesta sessão</span></header>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Hora</th><th>Ensaio</th><th>Resultado</th><th>Detalhes</th><th></th></tr></thead>
+            <tbody id="res"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card ens-log">
+        <h3>Terminal</h3>
+        <div class="term" id="term" role="log" aria-live="polite"></div>
+        <form class="cmd" id="cmdform" autocomplete="off"><input id="cmd" placeholder="?, diag, cfg, i2c, m 15, s, lei pid" aria-label="Comando"><button class="btn" type="submit">Enviar</button></form>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Roteiros de ensaio">
+      <div class="pgroup">
+        <h3>Segurança</h3>
+        <label class="check" for="chk-seguro"><input type="checkbox" id="chk-seguro"> Roda livre, mãos fora e fonte ao alcance</label>
+        <ul class="checks" id="checks" aria-live="polite"></ul>
+        <p class="pnote">Os ensaios com motor só começam com a caixa marcada, a placa em PARADO e a fonte entre 9 e 16,5 V. Qualquer falha do firmware encerra o ensaio.</p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Demonstração do motor</h3>
+        <div class="seg" role="group" aria-label="Intensidade da demonstração" id="seg-demo"><button data-v="normal" aria-pressed="true">Normal · até 25 %</button><button data-v="forte">Forte · até 35 %</button></div>
+        <button class="btn primary" id="b-demo">Demonstração: ida e volta</button>
+        <p class="pnote" id="n-demo"></p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Diagnóstico</h3>
+        <div class="btns">
+          <button class="btn" data-cmd="diag">diag</button>
+          <button class="btn" data-cmd="cfg">cfg</button>
+          <button class="btn" data-cmd="i2c" title="Mede as linhas do I2C e procura o MPU6050 (firmware com o comando i2c)">i2c</button>
+        </div>
+        <button class="btn" id="b-sinais" data-so="placa" title="Balance o braço com a mão por 3 s">Sinais do giroscópio (3 s)</button>
+      </div>
+
+      <div class="pgroup">
+        <h3>Motor em malha aberta</h3>
+        <div class="field"><label for="m-pct">Comando</label><output id="o-pct">15 %</output><input type="range" id="m-pct" min="5" max="45" step="5" value="15"></div>
+        <div class="field"><label for="m-dur">Duração de cada sentido</label>
+          <select id="m-dur"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="5">5 s</option></select></div>
+        <div class="field"><label for="m-sent">Sentidos</label>
+          <select id="m-sent"><option value="ambos" selected>os dois (+ e −)</option><option value="pos">só +</option><option value="neg">só −</option></select></div>
+        <button class="btn" id="b-motor">Rodar ensaio do motor</button>
+        <p class="pnote" id="n-motor">Confere a fonte, gira em cada sentido pelo tempo escolhido, para e espera a roda antes de inverter.</p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Monitor da fonte</h3>
+        <div class="field"><label for="f-dur">Duração</label>
+          <select id="f-dur"><option value="20">20 s</option><option value="40" selected>40 s</option><option value="60">60 s</option></select></div>
+        <button class="btn" id="b-fonte">Monitorar a fonte</button>
+        <div class="scn" id="marcas" role="group" aria-label="Ponto que está sendo mexido">
+          <button data-m="R1 · T22"><b>R1 · T22</b><span>fio de medida</span></button>
+          <button data-m="R2 · C1"><b>R2 · C1</b><span>divisor no A4</span></button>
+          <button data-m="T7 · trilho −"><b>T7 · trilho −</b><span>jumper e GND</span></button>
+          <button data-m="Entrada 12 V"><b>Entrada 12 V</b><span>borne e capacitores</span></button>
+        </div>
+        <p class="pnote" id="n-fonte">Motor parado. Durante o monitor, marque o ponto que está sendo mexido: os saltos da leitura ficam associados a ele.</p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Encoder à mão</h3>
+        <div class="field"><label for="e-dur">Duração</label>
+          <select id="e-dur"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option></select></div>
+        <button class="btn" id="b-enc">Acompanhar o encoder</button>
+        <p class="pnote">Motor parado. Gire a roda devagar com a mão: uma volta são 160 contagens.</p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Equilíbrio</h3>
+        <div class="seg" role="group" aria-label="Lei do equilíbrio" id="seg-lei"><button data-v="pid">PID</button><button data-v="lqr">LQR</button><button data-v="lqi">LQI</button></div>
+        <div class="btns2">
+          <button class="btn primary" id="b-armar">Armar (a)</button>
+          <button class="btn" id="b-s">Parar (s)</button>
+        </div>
+        <button class="btn" id="b-auto" data-so="sim">Ligar, calibrar e levar à vertical</button>
+        <div class="btns2" data-so="sim"><button class="btn" id="b-kl">◀ Peteleco</button><button class="btn" id="b-kr">Peteleco ▶</button></div>
+        <p class="pnote" id="n-eq">Armar calibra o giroscópio com o braço parado (1 s); em ARMADO, leve o braço com a mão até a vertical e o controle assume. Cada tentativa entra nos resultados.</p>
+      </div>
+    </aside>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/ensaios-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montagem · Pêndulo de roda de reação</title>
+<meta name="description" content="Guia de montagem física do pêndulo de roda de reação: trilhas mecânica, elétrica e de integração, segurança e aceite.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Montagem · guia de montagem física</div>
+    <h1>Das peças ao pêndulo <em>ligado e conferido</em></h1>
+    <p class="lede">Duas trilhas andam em paralelo, a mecânica e a elétrica, e se encontram na integração. Cada tarefa tem objetivo, quem e quanto tempo, do que depende e um aceite que a encerra. No fim, o pêndulo está pronto para a identificação e o primeiro equilíbrio.</p>
+    <nav class="toc" aria-label="Nesta página"><a href="#trilhas">01 Trilhas</a><a href="#seguranca">02 Segurança</a><a href="#aceite">03 Aceite</a><a href="/docs/montagem_fisica.pdf" target="_blank" rel="noopener">Guia completo (PDF) ↗</a><a href="/docs/parte_eletrica.html" target="_blank" rel="noopener">Parte elétrica ↗</a></nav>
+  </header>
+
+  <section class="block" id="trilhas" aria-labelledby="t-tr" style="padding-top:24px">
+    <div class="sec-head">
+      <div><div class="eyebrow">01 · Trilhas</div><h2 id="t-tr">21 tarefas em três trilhas</h2></div>
+      <p class="prose muted" id="tr-resumo"></p>
+    </div>
+    <div class="status-row" id="tr-stats" style="margin-bottom:14px"></div>
+    <div class="trilhas" id="trilhas-grid"></div>
+  </section>
+
+  <section class="block" id="seguranca" aria-labelledby="t-sg">
+    <div class="sec-head">
+      <div><div class="eyebrow">02 · Segurança</div><h2 id="t-sg">Regras da bancada</h2></div>
+      <p class="prose muted">A roda gira até 2000 rpm com 12 parafusos M8 na borda, e os capacitores dos 12 V guardam energia depois de desligar. Estas regras valem em todas as tarefas.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><ul class="steps" style="padding:0;margin:0">
+        <li><b>Óculos de proteção</b> sempre que a roda estiver montada e o motor puder girar. Ninguém no plano da roda.</li>
+        <li><b>Ferro de solda</b> a ~220 °C para os insertos e 330–350 °C para fios, sempre num suporte firme.</li>
+        <li><b>Capacitores de 4700 µF</b> seguram carga depois de desligar a fonte: meça menos de 1 V entre B+ e B− antes de mexer nos bornes do IBT-2. Faixa “−” sempre no fio preto.</li>
+        <li><b>Filtro de linha com chave</b> ao alcance de quem opera. Não há fusível: quem protege os fios é a fonte, com proteção contra curto (nunca uma fonte ATX).</li>
+      </ul></div>
+      <div class="card"><ul class="steps" style="padding:0;margin:0;counter-reset:st 4">
+        <li><b>Terminal pronto</b> para mandar <span class="mono">s</span>, ou o dedo no botão KEY, em todos os testes com motor.</li>
+        <li><b>Nada no pino 5V</b> da Black Pill: ela vive do USB-C. Nos testes com motor, o notebook fica na bateria, fora da tomada.</li>
+        <li><b>Segunda pessoa confere</b> toda a fiação antes de ligar a fonte, e toda medida vai para a folha do guia, com foto.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="block" id="aceite" aria-labelledby="t-ac">
+    <div class="sec-head">
+      <div><div class="eyebrow">03 · Aceite</div><h2 id="t-ac">Como saber que a montagem está pronta</h2></div>
+      <p class="prose muted">Lista da tarefa I5. Depois dela, as massas medidas entram no modelo (I6), os ganhos são gerados de novo e o pêndulo segue para as etapas 5 a 8 do roteiro de bancada, descritas na <a href="modelagem.html#bancada">modelagem</a>.</p>
+    </div>
+    <div class="card"><div class="oklist" id="aceite-lista"></div></div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/montagem-page.js"></script>
+</body>
+</html>

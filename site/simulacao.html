@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulação · Pêndulo de roda de reação</title>
+<meta name="description" content="Simulação 3D do pêndulo de roda de reação: planta não linear, firmware da Black Pill a 1 kHz e as leis LQR, LQI e PID.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Simulação · tempo real no navegador</div>
+    <h1>O pêndulo, o firmware e as <em>três leis</em></h1>
+    <p class="lede">A planta não linear (com a indutância do motor) e o firmware da Black Pill rodam a 1 kHz, com o ruído e o atraso dos sensores. O braço parte encostado no batente; o botão KEY calibra, a mão leva o braço até a vertical e o controle assume. Clique numa peça para ver a especificação e a situação na planilha.</p>
+  </header>
+  <section id="simulacao" aria-label="Simulação">
+    <div class="lab">
+      <div>
+        <div class="viewport" id="viewport">
+          <div class="hud">
+            <div class="hud-card state-pill st-PARADO" id="statePill">
+              <span class="dot"></span>
+              <div><b id="stateName">PARADO</b><small id="stateWhy">motor desligado</small></div>
+            </div>
+            <div class="hud-card readouts" aria-live="off">
+              <div class="ro"><span>θ (real)</span><b id="r-th">—</b></div>
+              <div class="ro"><span>θ estimado</span><b id="r-the">—</b></div>
+              <div class="ro"><span>θ̇</span><b id="r-thd">—</b></div>
+              <div class="ro"><span>Roda</span><b id="r-rpm">—</b></div>
+              <div class="ro"><span>Tensão</span><b id="r-u">—</b></div>
+              <div class="ro"><span>Corrente</span><b id="r-i">—</b></div>
+              <div class="ro"><span>Equilíbrio em</span><b id="r-ref">—</b></div>
+              <div class="ro"><span>Lei</span><b id="r-lei">—</b></div>
+            </div>
+            <div class="alerts" id="alerts"></div>
+          </div>
+          <div class="vtools">
+            <div class="row" role="group" aria-label="Câmera">
+              <button class="chipbtn" data-cam="geral">Geral</button>
+              <button class="chipbtn" data-cam="frente">Frente</button>
+              <button class="chipbtn" data-cam="lado">Lado</button>
+              <button class="chipbtn" data-cam="eletronica">Eletrônica</button>
+            </div>
+            <div class="row">
+              <button class="chipbtn" id="tgl-prot" aria-pressed="true">Proteção</button>
+              <button class="chipbtn" id="tgl-fios" aria-pressed="true">Fios</button>
+              <button class="chipbtn" id="tgl-labels" aria-pressed="false">Rótulos</button>
+            </div>
+            <label class="explode" for="rng-explode">Vista explodida <input type="range" id="rng-explode" min="0" max="1" step="0.01" value="0"></label>
+          </div>
+          <div class="info" id="info" hidden>
+            <button class="x" id="info-x" aria-label="Fechar">×</button>
+            <div class="eyebrow" id="info-group">—</div>
+            <h4 id="info-name">—</h4>
+            <div class="spec" id="info-spec"></div>
+            <div class="meta" id="info-meta"></div>
+            <div class="links" id="info-links"></div>
+          </div>
+          <div class="hint">arraste: girar · roda do mouse: zoom · clique numa peça</div>
+        </div>
+        <div class="charts">
+          <div class="chart"><header><b>Inclinação do braço</b><span id="c-th">—</span></header><canvas id="cv-th"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>real</span><span><i style="background:var(--trace2)"></i>estimada (filtro complementar)</span><span><i style="background:var(--crit)"></i>corte 20°</span></div></div>
+          <div class="chart"><header><b>Rotação da roda</b><span id="c-rpm">—</span></header><canvas id="cv-rpm"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>rpm</span><span><i style="background:var(--crit)"></i>falha 2000 rpm</span></div></div>
+          <div class="chart"><header><b>Tensão no motor</b><span id="c-u">—</span></header><canvas id="cv-u"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>u (V)</span><span><i style="background:var(--warn)"></i>±95 % do barramento</span></div></div>
+          <div class="chart"><header><b>Corrente do motor</b><span id="c-i">—</span></header><canvas id="cv-i"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>i (A)</span><span><i style="background:var(--warn)"></i>limite ±10 A</span></div></div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Painel de comando">
+        <div class="pgroup">
+          <h3>Operação</h3>
+          <div class="btns">
+            <button class="btn primary" id="b-key">KEY (a)</button>
+            <button class="btn" id="b-hand">Levar à vertical</button>
+            <button class="btn" id="b-stop">Parar (s)</button>
+            <button class="btn" id="b-kl">◀ Peteleco</button>
+            <button class="btn" id="b-reset">Batente</button>
+            <button class="btn" id="b-kr">Peteleco ▶</button>
+          </div>
+          <button class="btn" id="b-auto" style="width:100%">Ligar, calibrar e levar à vertical</button>
+          <div class="seg" role="group" aria-label="Velocidade da simulação" id="seg-speed">
+            <button data-v="0">❚❚</button><button data-v="0.1">0,1×</button><button data-v="0.25">0,25×</button><button data-v="0.5">0,5×</button><button data-v="1" aria-pressed="true">1×</button>
+          </div>
+        </div>
+        <div class="pgroup">
+          <h3>Lei do equilíbrio</h3>
+          <div class="seg" role="group" aria-label="Lei do equilíbrio" id="seg-lei"><button data-v="pid">PID</button><button data-v="lqr" aria-pressed="true">LQR</button><button data-v="lqi">LQI</button></div>
+          <div class="kline" id="kline">—</div>
+        </div>
+        <div class="pgroup">
+          <h3>Ensaios</h3>
+          <div class="scn" id="scn">
+            <button data-scn="s5"><b>Solto a 5°</b><span>volta à vertical</span></button>
+            <button data-scn="s15"><b>Solto a 15°</b><span>perto do limite</span></button>
+            <button data-scn="s21"><b>Solto a 21°</b><span>além do torque</span></button>
+            <button data-scn="vies"><b>MPU 2° torto</b><span>a roda precisa parar</span></button>
+          </div>
+        </div>
+        <div class="pgroup">
+          <h3>Sensores e planta</h3>
+          <label class="check" for="chk-real"><input type="checkbox" id="chk-real" checked> Ruído e atraso dos sensores</label>
+          <div class="field"><label for="rng-bias">Viés de montagem do MPU6050</label><output id="o-bias">0,00°</output><input type="range" id="rng-bias" min="-4" max="4" step="0.25" value="0"></div>
+          <div class="field"><label for="sel-var">Planta real com erro de parâmetro</label><select id="sel-var"></select></div>
+          <div class="field"><label for="rng-vs">Tensão da fonte</label><output id="o-vs">12,0 V</output><input type="range" id="rng-vs" min="10" max="13" step="0.1" value="12"></div>
+          <label class="check" for="chk-imu"><input type="checkbox" id="chk-imu"> MPU6050 sem resposta</label>
+          <label class="check" for="chk-fonte"><input type="checkbox" id="chk-fonte"> Fonte desligada da tomada</label>
+        </div>
+        <div class="pgroup">
+          <h3>Telemetria (serial)</h3>
+          <div class="term" id="term" role="log" aria-live="polite"></div>
+          <form class="cmd" id="cmdform" autocomplete="off"><input id="cmd" placeholder="?, a, s, lei lqi, m 20, diag, cfg" aria-label="Comando"><button class="btn" type="submit">Enviar</button></form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="estados" aria-labelledby="t-fsm">
+    <div class="sec-head">
+      <div><div class="eyebrow">01 · Firmware</div><h2 id="t-fsm">Máquina de estados e arquitetura</h2></div>
+      <p class="prose muted">O mesmo código de <span class="mono">firmware/lib/control/rwp_control.c</span>, portado para o navegador: o estado ativo acompanha a simulação acima. A derivação das leis está na página de <a href="modelagem.html">modelagem</a>.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Máquina de estados</h3>
+        <p class="muted" style="font-size:.86rem;margin-bottom:10px">De EQUILIBRA ou MANUAL vai direto para FALHA nas proteções; em FALHA a roda é freada em curto. O botão KEY ou o comando <span class="mono">s</span> volta a PARADO.</p>
+        <div class="svgbox"><svg id="fsm" viewBox="0 0 680 300" role="img" aria-label="Máquina de estados do firmware"></svg></div>
+      </div>
+      <div class="card">
+        <h3>Arquitetura</h3>
+        <p class="muted" style="font-size:.86rem;margin-bottom:10px">Sensores no braço; IBT-2 na bandeja e Black Pill na protoboard, alimentada pelo USB-C do notebook. Toda a lógica em 3,3 V; os 12 V vão da fonte direto ao IBT-2.</p>
+        <div class="svgbox"><svg id="arch" viewBox="0 0 680 300" role="img" aria-label="Diagrama de blocos do sistema"></svg></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>LED da placa (PC13)</h3><div class="scroll"><table id="tbl-led"><tbody></tbody></table></div></div>
+      <div class="card"><h3>Falhas</h3><div class="scroll"><table id="tbl-falhas"><tbody></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="casos" aria-labelledby="t-cas">
+    <div class="sec-head">
+      <div><div class="eyebrow">02 · Robustez</div><h2 id="t-cas">As três leis com a planta errada</h2></div>
+      <p class="prose muted">Ganhos calculados com os parâmetros nominais; a planta simulada tem um parâmetro errado. Braço solto a 5° com sensores realistas por 6 s. As colunas "Python" vêm de <span class="mono">sim/lqr_design.py</span> no repositório; "Navegador" roda o mesmo ensaio aqui.</p>
+    </div>
+    <div class="runbar"><button class="btn primary" id="b-runall" style="padding:10px 16px">Rodar no navegador</button><span class="muted mono" id="runinfo" style="font-size:.8rem"></span></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="scroll"><table id="tbl-cases">
+        <thead><tr><th>Planta real</th><th class="num">LQR<br>Python · navegador</th><th class="num">LQI<br>Python · navegador</th><th class="num">PID<br>Python · navegador</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <p class="muted" style="font-size:.82rem;margin-top:10px">Cada célula: equilibrou (✓) e o pico de rotação da roda. Ruído com outra semente no navegador: os números diferem um pouco, a conclusão é a mesma.</p>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/sim-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materiais · Pêndulo de roda de reação</title>
+<meta name="description" content="Planilha de compras do grupo ao vivo, componentes do pêndulo e conferência entre plano, lista e planilha.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Materiais · compras e ligações</div>
+    <h1>Compras, componentes e <em>ligações</em></h1>
+    <p class="lede">A planilha do grupo é lida direto do Google Sheets toda vez que a página abre; sem internet, aparece a última cópia guardada. Abaixo dela, a lista de compras do projeto, cada componente da montagem e a pinagem da Black Pill.</p>
+    <nav class="toc" aria-label="Nesta página"><a href="#planilha">01 Planilha</a><a href="#compras">02 Lista do projeto</a><a href="#componentes">03 Componentes</a><a href="#ligacoes">04 Ligações</a><a href="#equipe">05 Equipe</a></nav>
+  </header>
+
+  <section class="block" id="planilha" aria-labelledby="t-pl" style="padding-top:24px">
+    <div class="sec-head">
+      <div><div class="eyebrow">01 · Planilha</div><h2 id="t-pl">Lista de materiais – Trabalho de SEC</h2></div>
+      <p class="prose muted">Valor, frete, link, quantidade, quem comprou e situação de cada componente. "Registrado" é linha com valor ou comprador, mas sem "Comprado" no status.</p>
+    </div>
+    <div class="srcline" id="srcline"><span class="dot"></span><span id="srctxt">lendo a planilha…</span><button class="btn" id="b-reload" style="padding:5px 10px;font-size:.76rem">Atualizar</button></div>
+    <div class="status-row" style="margin-bottom:14px">
+      <div class="stat"><span class="eyebrow">itens comprados</span><b class="big" id="s-bought">—</b><div class="progress"><i id="s-prog" style="width:0"></i></div></div>
+      <div class="stat"><span class="eyebrow">gasto registrado</span><b class="big" id="s-total">—</b><small id="s-ship"></small></div>
+      <div class="stat"><span class="eyebrow">por integrante</span><div class="bars" id="s-who"></div></div>
+    </div>
+    <div class="sheet-filter">
+      <input id="q" type="search" placeholder="Filtrar componentes…" aria-label="Filtrar componentes">
+      <div class="seg" role="group" aria-label="Filtrar por situação" id="seg-st"><button data-v="all" aria-pressed="true">Todos</button><button data-v="ok">Comprados</button><button data-v="warn">Registrados</button><button data-v="mute">Pendentes</button></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="scroll"><table>
+        <thead><tr><th>Componente</th><th class="num">Qtd.</th><th>Situação</th><th>Comprado por</th><th class="num">Valor</th><th class="num">Frete</th><th>Link</th></tr></thead>
+        <tbody id="sheet-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="block" id="compras" aria-labelledby="t-cp">
+    <div class="sec-head">
+      <div><div class="eyebrow">02 · Lista do projeto</div><h2 id="t-cp">O que a montagem usa</h2></div>
+      <p class="prose muted">Lista de <span class="mono">docs/compras.md</span> e do guia de montagem. A situação vem da planilha: a linha que corresponde a cada item aparece com o estado registrado lá.</p>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-compras"><thead><tr><th>Grupo</th><th>Item</th><th class="num">Qtd.</th><th>Detalhe</th><th>Planilha</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+
+  <section class="block" id="componentes" aria-labelledby="t-co">
+    <div class="sec-head">
+      <div><div class="eyebrow">03 · Componentes</div><h2 id="t-co">Cada peça da montagem</h2></div>
+      <p class="prose muted">Especificação e situação na planilha. "Ver no 3D" abre a simulação com a câmera na peça.</p>
+    </div>
+    <div class="filters seg" role="group" aria-label="Filtrar peças" id="seg-parts">
+      <button data-v="all" aria-pressed="true">Todas</button><button data-v="Pêndulo">Pêndulo</button><button data-v="Base">Base</button><button data-v="Eletrônica">Eletrônica</button><button data-v="Potência">Potência</button>
+    </div>
+    <div class="parts" id="parts"></div>
+  </section>
+
+  <section class="block" id="ligacoes" aria-labelledby="t-lg">
+    <div class="sec-head">
+      <div><div class="eyebrow">04 · Ligações</div><h2 id="t-lg">Pinagem e alimentação</h2></div>
+      <p class="prose muted">Toda a lógica é de 3,3 V: MPU6050, sensores ópticos e o VCC lógico do IBT-2 ligam no 3V3 da Black Pill. A placa fica na protoboard e vive do USB-C do notebook, que também recebe a telemetria pela porta serial virtual; o firmware é gravado pelo ST-Link (SWD). Os 12 V vão da fonte direto ao IBT-2. A pinagem é a de <span class="mono">docs/ligacoes.md</span>, que os testes do repositório conferem contra o firmware.</p>
+    </div>
+    <div class="grid2">
+      <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-pinos"><thead><tr><th>Pino</th><th>Função</th><th>Observação</th></tr></thead><tbody></tbody></table></div></div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-alim"><thead><tr><th>Módulo</th><th>VCC</th><th>Observação</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Caminho da potência</h3><ul class="steps" style="padding:0;margin:0">
+          <li>Fonte chaveada 12 V ≥ 10 A, com proteção contra curto, num filtro de linha com chave: a chave é o “desliga tudo”.</li>
+          <li>Fios de 14 AWG da fonte direto aos bornes B+ e B− do IBT-2.</li>
+          <li>A até 5 cm dos bornes, 2 × 4700 µF soldados entre os fios (faixa “−” no preto) e um 100 nF: seguram os picos da frenagem.</li>
+          <li>R1 de 10 kΩ no fio B+ leva a medida ao nó do A4, onde R2 de 2,2 kΩ e C1 de 100 nF fecham o divisor (÷ 5,545, 12 V viram 2,16 V): o firmware mede o barramento e acusa falta de tensão ou sobretensão.</li>
+          <li>Motor com 3 capacitores de 100 nF nos terminais e par trançado de 14 AWG até o IBT-2.</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-proto"><thead><tr><th></th><th>Na protoboard</th><th>De</th><th>Para</th></tr></thead><tbody></tbody></table></div></div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl-fora"><thead><tr><th>Fora da protoboard</th><th>Liga em</th><th>Como</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Guia da parte elétrica</h3><p class="muted" style="margin:6px 0 12px">O passo a passo do grupo, com a protoboard fileira a fileira, as medidas de cada etapa e a lista para riscar antes de ligar a fonte.</p><div class="dlbtns"><a class="btn" href="/docs/parte_eletrica.html" target="_blank" rel="noopener">Guia da parte elétrica ↗</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="equipe" aria-labelledby="t-eq">
+    <div class="sec-head">
+      <div><div class="eyebrow">05 · Equipe</div><h2 id="t-eq">Integrantes</h2></div>
+      <p class="prose muted">Em ordem alfabética, com o que cada um registrou na planilha.</p>
+    </div>
+    <div class="team" id="team"></div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/materials-page.js"></script>
+</body>
+</html>

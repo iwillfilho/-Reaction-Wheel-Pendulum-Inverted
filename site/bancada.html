@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bancada ao vivo · Pêndulo de roda de reação</title>
+<meta name="description" content="A Black Pill conectada pelo navegador: checagem dos módulos, telemetria de 200 Hz em gráficos e no 3D, comandos e gravação dos ensaios.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main>
+<div class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Bancada · ao vivo</div>
+    <h1>O pêndulo real, <em>pelo navegador</em></h1>
+    <p class="lede">Conecte a Black Pill pelo USB-C: a página confere a placa e os módulos, mostra a telemetria de 200 Hz nos gráficos e no 3D e manda os mesmos comandos da serial. Sem a placa, o simulador do site entra no lugar dela, com o mesmo firmware e os mesmos dados.</p>
+  </header>
+
+  <section class="conn" id="conn" aria-label="Conexão">
+    <div class="seg" role="group" aria-label="Fonte dos dados" id="seg-fonte">
+      <button data-v="placa">Placa (USB-C)</button><button data-v="sim">Simulação</button>
+    </div>
+    <div class="conn-status off" id="conn-status" aria-live="polite">
+      <span class="dot"></span>
+      <div><b id="conn-nome">Desconectada</b><small id="conn-det">conecte a Black Pill pelo USB-C</small></div>
+    </div>
+    <div class="conn-acts">
+      <span class="conn-taxa mono" id="conn-taxa"></span>
+      <button class="btn primary" id="b-conectar">Conectar</button>
+    </div>
+    <button class="btn-stop" id="b-parar" title="Manda s: para o motor e volta a PARADO">PARAR<small>barra de espaço</small></button>
+  </section>
+  <p class="conn-nota" id="sem-serial" hidden>Este navegador não acessa a porta serial. Para conectar a placa, abra a página no Chrome ou no Edge; a simulação funciona em qualquer navegador.</p>
+
+  <section id="bancada" aria-label="Bancada">
+    <div class="lab">
+      <div>
+        <div class="viewport" id="viewport">
+          <div class="hud">
+            <div class="hud-card state-pill st-PARADO" id="statePill">
+              <span class="dot"></span>
+              <div><b id="stateName">—</b><small id="stateWhy">sem conexão</small></div>
+            </div>
+            <div class="hud-card readouts" aria-live="off">
+              <div class="ro"><span>θ</span><b id="r-th">—</b></div>
+              <div class="ro"><span>θ̇</span><b id="r-thd">—</b></div>
+              <div class="ro"><span>Roda</span><b id="r-rpm">—</b></div>
+              <div class="ro"><span>Motor</span><b id="r-u">—</b></div>
+              <div class="ro"><span>Fonte</span><b id="r-vb">—</b></div>
+              <div class="ro"><span>Trim</span><b id="r-trim">—</b></div>
+              <div class="ro"><span>Encoder</span><b id="r-enc">—</b></div>
+              <div class="ro"><span>Lei</span><b id="r-lei">—</b></div>
+            </div>
+            <div class="alerts" id="alerts"></div>
+          </div>
+          <div class="vtools">
+            <div class="row" role="group" aria-label="Câmera">
+              <button class="chipbtn" data-cam="geral">Geral</button>
+              <button class="chipbtn" data-cam="frente">Frente</button>
+              <button class="chipbtn" data-cam="lado">Lado</button>
+              <button class="chipbtn" data-cam="eletronica">Eletrônica</button>
+            </div>
+          </div>
+          <div class="hint">arraste: girar · roda do mouse: zoom</div>
+        </div>
+        <div class="charts">
+          <div class="chart"><header><b>Inclinação do braço</b><span id="c-th">—</span></header><canvas id="cv-th"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>θ estimado</span><span><i style="background:var(--trace2)"></i>trim</span><span><i style="background:var(--crit)"></i>corte 20°</span></div></div>
+          <div class="chart"><header><b>Rotação da roda</b><span id="c-rpm">—</span></header><canvas id="cv-rpm"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>rpm</span><span><i style="background:var(--crit)"></i>falha 2000 rpm</span></div></div>
+          <div class="chart"><header><b>Tensão no motor</b><span id="c-u">—</span></header><canvas id="cv-u"></canvas><div class="legend"><span><i style="background:var(--trace)"></i>u (V)</span><span><i style="background:var(--warn)"></i>±95 % de 12 V</span></div></div>
+          <div class="chart"><header><b>Tensão da fonte</b><span id="c-vb">—</span></header><canvas id="cv-vb"></canvas><div class="legend"><span><i style="background:var(--ok)"></i>medida no A4</span><span><i style="background:var(--crit)"></i>falhas 9 V e 16,5 V</span></div></div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Painel da bancada">
+        <div class="pgroup">
+          <h3>Checagem</h3>
+          <ul class="checks" id="checks" aria-live="polite"></ul>
+          <button class="btn" id="b-check">Conferir de novo</button>
+          <label class="check" for="chk-seguro"><input type="checkbox" id="chk-seguro"> Roda livre, mãos fora e fonte ao alcance</label>
+          <button class="btn primary" id="b-motor" disabled>Testar motor e encoder</button>
+          <p class="pnote" id="motor-nota">20 % por 1,2 s em cada sentido, com pausa para a roda parar.</p>
+        </div>
+        <div class="pgroup">
+          <h3>Operação</h3>
+          <div class="btns">
+            <button class="btn primary" id="b-key">Armar (a)</button>
+            <button class="btn" id="b-hand" data-so="sim">Levar à vertical</button>
+            <button class="btn" id="b-stop">Parar (s)</button>
+            <button class="btn" id="b-kl" data-so="sim">◀ Peteleco</button>
+            <button class="btn" id="b-reset" data-so="sim">Batente</button>
+            <button class="btn" id="b-kr" data-so="sim">Peteleco ▶</button>
+          </div>
+          <button class="btn" id="b-auto" data-so="sim" style="width:100%">Ligar, calibrar e levar à vertical</button>
+          <p class="pnote" data-so="placa">Armar calibra o giroscópio com o braço parado (1 s). Em ARMADO, leve o braço com a mão até a vertical: o controle assume sozinho.</p>
+        </div>
+        <div class="pgroup">
+          <h3>Lei do equilíbrio</h3>
+          <div class="seg" role="group" aria-label="Lei do equilíbrio" id="seg-lei"><button data-v="pid">PID</button><button data-v="lqr">LQR</button><button data-v="lqi">LQI</button></div>
+          <div class="kline" id="kline">—</div>
+        </div>
+        <div class="pgroup">
+          <h3>Motor em malha aberta</h3>
+          <div class="field"><label for="rng-m">Comando</label><output id="o-m">0 %</output><input type="range" id="rng-m" min="-45" max="45" step="5" value="20"></div>
+          <div class="btns2"><button class="btn" id="b-m">Girar</button><button class="btn" id="b-m0">Parar</button></div>
+          <p class="pnote">Exige a confirmação da checagem. O firmware desliga sozinho depois de 15 s.</p>
+        </div>
+        <div class="pgroup">
+          <h3>Gravação</h3>
+          <div class="btns2"><button class="btn" id="b-rec">● Gravar</button><button class="btn" id="b-csv" disabled>Baixar CSV</button></div>
+          <p class="pnote mono" id="rec-info">nenhum ensaio gravado</p>
+        </div>
+        <div class="pgroup">
+          <h3>Terminal</h3>
+          <div class="term" id="term" role="log" aria-live="polite"></div>
+          <form class="cmd" id="cmdform" autocomplete="off"><input id="cmd" placeholder="?, a, s, lei lqi, m 20, diag, cfg, i2c" aria-label="Comando"><button class="btn" type="submit">Enviar</button></form>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/bancada-page.js"></script>
+</body>
+</html>
