@@ -57,7 +57,7 @@ static void print_help(void)
                 "#  inv motor|enc|giro|ang   inverte um sinal\r\n"
                 "#  sinais       confere o sinal do giroscopio (balance o braco por 3 s)\r\n"
                 "#  lei lqr|lqi|pid   lei do equilibrio (fora de EQUILIBRA)\r\n"
-                "#  cfg  diag  ?\r\n");
+                "#  cfg  diag  i2c  ?\r\n");
 }
 
 static void print_cfg(void)
@@ -91,6 +91,36 @@ static void print_diag(void)
     tele_printf("# corrente  R=%s A  L=%s A (aprox.)\r\n", tele_fixed3(a, board_adc_volts(ADC_RIS_CH) * 17.0f),
                 tele_fixed3(b, board_adc_volts(ADC_LIS_CH) * 17.0f));
 #endif
+}
+
+/* Comando i2c: diz se o GY-521 está alimentado e em quais pinos/endereço ele responde. */
+static void i2c_probe(void)
+{
+    uint8_t found[8], who = 0;
+    int scl, sda;
+
+    if (ctl.state != RWP_IDLE && ctl.state != RWP_FAULT) {
+        tele_printf("# so com o motor parado (mande s antes)\r\n");
+        return;
+    }
+    board_i2c_levels(&scl, &sda);
+    tele_printf("# i2c: linhas com pull-down interno  SCL(B6)=%d SDA(B7)=%d  (1 = o modulo puxa para 3,3 V)\r\n", scl, sda);
+    for (int swap = 0; swap < 2; swap++) {
+        int n = board_i2c_scan(swap != 0, found, 8, &who);
+        tele_printf("# varredura %s: ", swap ? "trocada (SCL=B7 SDA=B6)" : "normal  (SCL=B6 SDA=B7)");
+        if (n < 0) {
+            tele_printf("linha presa em 0 V\r\n");
+        } else if (n == 0) {
+            tele_printf("ninguem respondeu\r\n");
+        } else {
+            for (int k = 0; k < n; k++) {
+                tele_printf("0x%02x ", found[k]);
+            }
+            tele_printf(" WHO_AM_I=0x%02x\r\n", who);
+        }
+    }
+    board_i2c_recover();
+    tele_printf("# MPU6050 no endereco 0x68: %s\r\n", mpu6050_init() ? "respondeu" : "sem resposta");
 }
 
 static void toggle(int *s, const char *name)
@@ -157,6 +187,9 @@ static void handle_command(char *line)
         sign_test_sum = 0.0f;
         sign_test_prev = in.theta_acc;
         tele_printf("# balance o braco com a mao por 3 s...\r\n");
+        return;
+    } else if (!strcmp(line, "i2c")) {
+        i2c_probe();
         return;
     } else if (!strcmp(line, "diag")) {
         print_diag();

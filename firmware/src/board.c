@@ -173,6 +173,118 @@ void board_i2c_recover(void)
     i2c_init();
 }
 
+/* ---------- diagnóstico do barramento (comando i2c) ---------- */
+
+/* Com pull-down interno (~40 k): se a linha lê 1, há um pull-up externo, ou seja,
+   o GY-521 está alimentado e ligado neste pino (ele tem pull-ups de 2,2–10 k). */
+void board_i2c_levels(int *scl, int *sda)
+{
+    GPIO_InitTypeDef g = {0};
+
+    (void)HAL_I2C_DeInit(&hi2c1);
+    g.Pin = I2C_SCL_PIN | I2C_SDA_PIN;
+    g.Mode = GPIO_MODE_INPUT;
+    g.Pull = GPIO_PULLDOWN;
+    HAL_GPIO_Init(GPIOB, &g);
+    board_delay_us(200);
+    *scl = HAL_GPIO_ReadPin(I2C_SCL_PORT, I2C_SCL_PIN) == GPIO_PIN_SET;
+    *sda = HAL_GPIO_ReadPin(I2C_SDA_PORT, I2C_SDA_PIN) == GPIO_PIN_SET;
+}
+
+/* I2C por software, ~50 kHz, nos mesmos pinos (PB6/PB7), para varrer endereços
+   também com SCL e SDA trocados. */
+static uint16_t bb_scl, bb_sda;
+
+static void bb_set(uint16_t pin, int v) { HAL_GPIO_WritePin(GPIOB, pin, v ? GPIO_PIN_SET : GPIO_PIN_RESET); }
+static int bb_get(uint16_t pin) { return HAL_GPIO_ReadPin(GPIOB, pin) == GPIO_PIN_SET; }
+static void bb_wait(void) { board_delay_us(10); }
+
+static void bb_start(void)
+{
+    bb_set(bb_sda, 1); bb_set(bb_scl, 1); bb_wait();
+    bb_set(bb_sda, 0); bb_wait();
+    bb_set(bb_scl, 0); bb_wait();
+}
+
+static void bb_stop(void)
+{
+    bb_set(bb_sda, 0); bb_wait();
+    bb_set(bb_scl, 1); bb_wait();
+    bb_set(bb_sda, 1); bb_wait();
+}
+
+static bool bb_write(uint8_t b)
+{
+    for (int i = 7; i >= 0; i--) {
+        bb_set(bb_sda, (b >> i) & 1u); bb_wait();
+        bb_set(bb_scl, 1); bb_wait();
+        bb_set(bb_scl, 0);
+    }
+    bb_set(bb_sda, 1); bb_wait();
+    bb_set(bb_scl, 1); bb_wait();
+    bool ack = !bb_get(bb_sda);
+    bb_set(bb_scl, 0); bb_wait();
+    return ack;
+}
+
+static uint8_t bb_read_last(void)
+{
+    uint8_t v = 0;
+    bb_set(bb_sda, 1);
+    for (int i = 0; i < 8; i++) {
+        bb_wait();
+        bb_set(bb_scl, 1); bb_wait();
+        v = (uint8_t)((v << 1) | (uint8_t)bb_get(bb_sda));
+        bb_set(bb_scl, 0);
+    }
+    bb_wait();                              /* NACK: SDA solto no 9º pulso */
+    bb_set(bb_scl, 1); bb_wait();
+    bb_set(bb_scl, 0); bb_wait();
+    return v;
+}
+
+int board_i2c_scan(bool swap, uint8_t *found, int max, uint8_t *who_am_i)
+{
+    GPIO_InitTypeDef g = {0};
+    int n = 0;
+
+    (void)HAL_I2C_DeInit(&hi2c1);
+    bb_scl = swap ? I2C_SDA_PIN : I2C_SCL_PIN;
+    bb_sda = swap ? I2C_SCL_PIN : I2C_SDA_PIN;
+    HAL_GPIO_WritePin(GPIOB, I2C_SCL_PIN | I2C_SDA_PIN, GPIO_PIN_SET);
+    g.Pin = I2C_SCL_PIN | I2C_SDA_PIN;
+    g.Mode = GPIO_MODE_OUTPUT_OD;
+    g.Pull = GPIO_PULLUP;
+    g.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOB, &g);
+    board_delay_us(200);
+    if (!bb_get(bb_scl) || !bb_get(bb_sda)) {
+        return -1;                          /* algo segura a linha em 0 V: curto ou módulo travado */
+    }
+
+    *who_am_i = 0;
+    for (uint8_t a = 0x08; a <= 0x77; a++) {
+        board_watchdog_kick();
+        bb_start();
+        bool ack = bb_write((uint8_t)(a << 1));
+        bb_stop();
+        if (ack && n < max) {
+            found[n++] = a;
+        }
+    }
+    if (n > 0) {                            /* registrador 0x75 (WHO_AM_I) do primeiro que respondeu */
+        bb_start();
+        if (bb_write((uint8_t)(found[0] << 1)) && bb_write(0x75u)) {
+            bb_start();
+            if (bb_write((uint8_t)((found[0] << 1) | 1u))) {
+                *who_am_i = bb_read_last();
+            }
+        }
+        bb_stop();
+    }
+    return n;
+}
+
 static void pwm_init(void)
 {
     TIM_OC_InitTypeDef oc = {0};

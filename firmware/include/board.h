@@ -105,6 +105,9 @@ uint32_t board_tick_overruns(void);  /* períodos perdidos (laço atrasou) */
 void board_tick_isr(void);
 void board_delay_us(uint32_t us);
 void board_i2c_recover(void);        /* destrava o barramento e reinicia o I2C1 */
+/* Diagnóstico (comando i2c). Desmontam o I2C1: chame board_i2c_recover() depois. */
+void board_i2c_levels(int *scl, int *sda);   /* nível com pull-down interno: 1 = alguém puxa para 3,3 V */
+int board_i2c_scan(bool swap, uint8_t *found, int max, uint8_t *who_am_i);  /* -1: linha presa em 0 V */
 float board_adc_volts(uint32_t channel);
 void board_led(bool on);
 bool board_key_pressed(void);
